@@ -1,7 +1,7 @@
 ---
-title: "User Management and Role-Based Access Control"
+title: "User Management and Role-Based Access Control in Dokploy"
 sidebarTitle: "Users & Permissions"
-description: "Invite team members, assign roles, and control access to projects and services with Dokploy's role-based permission system."
+description: "Invite team members, assign roles, and control fine-grained access to projects, services, and servers with Dokploy's built-in permission system."
 ---
 
 Dokploy supports full team collaboration through a built-in role-based access control (RBAC) system. Every user belongs to one or more organizations and is assigned a role that dictates what they can see and do. Owners and admins can invite new members, revoke access, and fine-tune permissions down to the individual service level — all from within the Dokploy dashboard.
@@ -24,7 +24,7 @@ Custom roles (Enterprise) can also be defined at the organization level, letting
 
 ## Inviting Users
 
-Use the **Invite Member** flow to add a collaborator to your organization. Dokploy creates a time-limited invitation (valid for 48 hours) and — when an email notification provider is configured — sends the invitation link by email via `user.sendInvitation`.
+The member invitation flow is a two-step process: first create the invitation record, then optionally dispatch the invitation email. Dokploy creates a time-limited invitation (valid for 48 hours) via `organization.inviteMember`. On Dokploy Cloud the email is sent automatically. On self-hosted installations, sending the email is a separate step that requires a configured notification provider.
 
 <Steps>
   <Step title="Open Organization Settings">
@@ -39,10 +39,24 @@ Use the **Invite Member** flow to add a collaborator to your organization. Dokpl
   <Step title="Select a role">
     Choose **admin**, **member**, or any custom role defined for your organization. You cannot invite someone as **owner**.
   </Step>
-  <Step title="Send the invitation">
-    Click **Send Invitation**. If you have an email or Resend notification provider configured, Dokploy calls `user.sendInvitation` to dispatch the invitation email containing a sign-up link.
+  <Step title="Create the invitation">
+    Click **Send Invitation**. Dokploy calls `organization.inviteMember` to create the invitation record. On Cloud, the invitation email is dispatched automatically. On self-hosted, call `user.sendInvitation` with the returned `invitationId` and a configured `notificationId` to dispatch the email.
   </Step>
 </Steps>
+
+```typescript
+// Step 1: Create the invitation (self-hosted or Cloud)
+const invite = await trpc.organization.inviteMember.mutate({
+  email: "alice@example.com",
+  role: "member",
+});
+
+// Step 2 (self-hosted only): Send the invitation email via a configured notification provider
+await trpc.user.sendInvitation.mutate({
+  invitationId: invite.id,
+  notificationId: "notif_abc123", // ID of a configured email/Resend notification provider
+});
+```
 
 In self-hosted mode you can also create a user directly with credentials (bypassing the email flow) using `user.createUserWithCredentials`, which requires `member.create` permission.
 

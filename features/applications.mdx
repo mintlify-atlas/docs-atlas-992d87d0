@@ -1,7 +1,7 @@
 ---
-title: "Deploy Applications with Dokploy"
+title: "Deploy Applications from Git, Docker, or File Upload"
 sidebarTitle: "Applications"
-description: "Deploy Node.js, PHP, Python, Go, Ruby, and any Dockerfile-based app from Git repositories or Docker images with automatic builds and zero-downtime deployments."
+description: "Deploy Node.js, Python, Go, Ruby, and Dockerfile-based apps from Git repositories or Docker images with automatic builds and zero-downtime deployments."
 ---
 
 Dokploy lets you deploy virtually any application — from Node.js APIs to Python services to static sites — directly from a Git repository or a pre-built Docker image. Once connected, Dokploy handles building, containerising, and routing your app through Traefik, with environment variable management, auto-deploy webhooks, preview environments, and one-click rollbacks all built in.
@@ -39,19 +39,6 @@ Dokploy supports six build strategies. Choose the one that matches how your proj
     CMD ["node", "dist/index.js"]
     ```
   </Tab>
-  <Tab title="Docker Image">
-    Deploy a **pre-built image** pulled directly from Docker Hub, GitHub Container Registry, or any private registry. No source code or build step is required.
-
-    ```text
-    # Public image
-    nginx:alpine
-
-    # Private registry image
-    registry.example.com/myorg/myapp:1.2.3
-    ```
-
-    Supply registry credentials (username, password, and an optional custom registry URL) in the **Source** tab.
-  </Tab>
   <Tab title="Static">
     The **Static** build type runs a build command and then serves the output directory as static files. Ideal for frameworks like Next.js (static export), Astro, Vite, and Create React App.
 
@@ -59,9 +46,6 @@ Dokploy supports six build strategies. Choose the one that matches how your proj
   </Tab>
   <Tab title="Heroku Buildpacks / Paketo Buildpacks / Railpack">
     Dokploy also supports **Heroku buildpacks**, **Paketo buildpacks**, and **Railpack** as alternative build systems. These are useful if you already have a buildpack-based workflow and want to keep it working as-is.
-  </Tab>
-  <Tab title="Git (Raw)">
-    The **Git** source type lets you point to any arbitrary Git URL (including self-hosted instances) using an SSH key for authentication. This is the generic fallback for repos not connected through GitHub, GitLab, Gitea, or Bitbucket integrations.
   </Tab>
 </Tabs>
 
@@ -78,7 +62,7 @@ Dokploy supports six build strategies. Choose the one that matches how your proj
     Select your source type:
     - **GitHub / GitLab / Gitea / Bitbucket** — connect a Git provider integration and pick your repository and branch.
     - **Git** — enter a raw Git clone URL and optional SSH key.
-    - **Docker Image** — enter an image reference and optional registry credentials.
+    - **Docker** — enter an image reference and optional registry credentials.
     - **Drop** — drag-and-drop a ZIP archive directly into the dashboard for a one-off deployment.
   </Step>
   <Step title="Configure build settings">
@@ -111,6 +95,18 @@ The **Build** tab exposes the following settings:
   For Nixpacks builds you can additionally override the detected **install command**, **build command**, and **start command** without modifying the repository.
 </Note>
 
+## Source Types
+
+| Source Type | Description |
+|---|---|
+| `github` | OAuth app integration with GitHub |
+| `gitlab` | OAuth app integration with GitLab |
+| `gitea` | OAuth app integration with Gitea |
+| `bitbucket` | OAuth app integration with Bitbucket |
+| `git` | Raw Git URL with optional SSH key authentication |
+| `docker` | Pre-built image from Docker Hub or a private registry |
+| `drop` | ZIP archive uploaded directly through the dashboard |
+
 ## Environment Variables
 
 Open the **Environment** tab on any application to manage runtime environment variables. Variables are stored securely and injected into the container at runtime.
@@ -139,7 +135,7 @@ SECRET_KEY=supersecret
     Click **Deploy** at any time from the application detail page to trigger a deployment on demand — useful for Docker Image sources or when you want to re-deploy the current state without a code push.
   </Tab>
   <Tab title="Redeploy">
-    The **Redeploy** action re-runs the exact same build (same image, same configuration) without cloning the repository again. Use this to restart a crashed container or to apply updated environment variables.
+    The **Redeploy** action re-runs the build pipeline using the same configuration, pulling the latest code from the tracked branch. Use this to apply updated environment variables or force a rebuild without waiting for a new commit.
   </Tab>
 </Tabs>
 

@@ -1,7 +1,7 @@
 ---
-title: "Custom Domains and SSL Certificates in Dokploy"
+title: "Custom Domains and Free SSL Certificates in Dokploy"
 sidebarTitle: "Domains & SSL"
-description: "Attach custom domains to applications, auto-provision Let's Encrypt SSL certificates, configure HTTPS redirects, and manage wildcard certs through Traefik."
+description: "Attach custom domains to applications, provision free Let's Encrypt SSL certificates, and manage HTTPS redirects through Traefik automatically."
 ---
 
 Dokploy uses [Traefik](https://traefik.io/) as its built-in reverse proxy and handles all domain routing and SSL certificate management automatically. When you add a domain to an application or Compose service, Dokploy writes the corresponding Traefik router and service configuration in real time — no manual YAML editing or container restarts required. Let's Encrypt certificates are provisioned and renewed automatically for any domain pointed at your server.
@@ -39,7 +39,7 @@ The flow for a new domain:
     | **HTTPS** | Enable to use TLS; Traefik will request a certificate |
     | **Port** | The port your container listens on (default: `3000`) |
     | **Path** | Optional path prefix for sub-path routing (default: `/`) |
-    | **Certificate Type** | `letsencrypt` for automatic ACME certs, or `none` for HTTP only / manual cert |
+    | **Certificate Type** | `letsencrypt` for automatic ACME certs, `custom` for an uploaded certificate, or `none` for HTTP only |
     | **Service Name** | (Compose only) The compose service to route traffic to |
   </Step>
   <Step title="Save">
@@ -49,7 +49,7 @@ The flow for a new domain:
 
 ## HTTPS and Certificate Types
 
-Dokploy supports two certificate modes, controlled by the `certificateType` field on each domain:
+Dokploy supports three certificate modes, controlled by the `certificateType` field on each domain:
 
 <Tabs>
   <Tab title="Let's Encrypt (letsencrypt)">
@@ -61,14 +61,16 @@ Dokploy supports two certificate modes, controlled by the `certificateType` fiel
 
     Certificates are renewed automatically before expiry — no manual action needed.
   </Tab>
-  <Tab title="Custom Certificate (none)">
-    Upload your own certificate (e.g. a wildcard cert from a commercial CA, or a cert obtained via DNS-01 challenge externally). Set `certificateType` to `none` and attach a certificate from the **Certificates** panel.
+  <Tab title="Custom Certificate (custom)">
+    Upload your own certificate (e.g. a wildcard cert from a commercial CA, or a cert obtained via DNS-01 challenge externally). Set `certificateType` to `custom` and attach a certificate from the **Certificates** panel.
 
     Navigate to **Settings → Certificates** to upload a certificate by providing:
     - **Name** — a label for the certificate.
     - **Certificate Data** — the PEM-encoded certificate chain.
     - **Private Key** — the PEM-encoded private key.
-    - **Auto Renew** — optional flag for certificates managed by an external ACME client.
+  </Tab>
+  <Tab title="No Certificate (none)">
+    Set `certificateType` to `none` to serve traffic over HTTP only, with no TLS termination. Use this for internal services or when TLS is handled at a different layer.
   </Tab>
 </Tabs>
 

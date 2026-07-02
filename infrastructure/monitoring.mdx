@@ -1,7 +1,7 @@
 ---
-title: "Real-Time Monitoring and Metrics in Dokploy"
+title: "Real-Time Monitoring, Metrics, and Alerting in Dokploy"
 sidebarTitle: "Monitoring"
-description: "Monitor CPU, memory, disk, and network usage for every container and server in real time. Configure retention, thresholds, and alerting for proactive infrastructure management."
+description: "Monitor CPU, memory, disk, and network for every server and container. Configure retention, alert thresholds, and log rotation in Dokploy."
 ---
 
 Dokploy ships a first-party monitoring stack that collects and stores time-series metrics for both host machines and individual containers. All metrics are displayed in the dashboard as interactive charts — no third-party observability tools required for basic use cases. You can configure data retention, collection frequency, per-metric alert thresholds, and log-rotation policies directly from the Dokploy UI.
@@ -38,7 +38,7 @@ For each monitored container, the sidecar collects per-container data from `dock
 | `BlockIO.read` / `BlockIO.write` | Disk block I/O |
 | `Name` / `ID` | Container name and short ID |
 
-Metrics are stored in a local SQLite database inside the monitoring container and served over HTTP on a configurable port (default: `3001`).
+Metrics are stored in a local SQLite database inside the monitoring container and served over HTTP on a configurable port (default: `4500`).
 
 ## Accessing Monitoring
 
@@ -56,13 +56,13 @@ Each application has a dedicated **Monitoring** tab. Under the hood it calls `ap
 
 ## Server Metrics
 
-`user.getServerMetrics` returns the user record with the metrics configuration attached. This is used to determine where the monitoring service is running and what token to use for authenticated requests.
+`user.getServerMetrics` returns the current user record, which includes the user's monitoring configuration. This is used to determine where the monitoring service is running and what token to use for authenticated requests.
 
 `server.getServerMetrics` fetches actual time-series data from the monitoring sidecar for a **remote** server. It takes three parameters:
 
 ```typescript
 {
-  url: string;        // e.g. "http://<server-ip>:3001"
+  url: string;        // e.g. "http://<server-ip>:4500"
   token: string;      // bearer token configured during setup
   dataPoints: string; // number of data points to return, e.g. "50" or "all"
 }
@@ -135,7 +135,7 @@ Use this token and URL to query the monitoring API directly from external tools 
   <Step title="Configure the primary (web) server">
     Navigate to **Settings → Web Server → Monitoring** and fill in:
 
-    - **Port** – the port the monitoring sidecar will listen on (default: `3001`)
+    - **Port** – the port the monitoring sidecar will listen on (default: `4500`)
     - **Token** – a secret bearer token; keep this private
     - **Refresh rate** – how often (in seconds) metrics are collected
     - **Retention days** – how many days of data to keep before auto-purging
@@ -154,7 +154,7 @@ Use this token and URL to query the monitoring API directly from external tools 
     The monitoring sidecar exposes a `/health` endpoint:
 
     ```bash
-    curl http://<server-ip>:3001/health
+    curl http://<server-ip>:4500/health
     # {"status":"ok"}
     ```
 
@@ -212,16 +212,16 @@ When CPU or memory usage on a monitored server exceeds the configured thresholds
 ```json
 {
   "ServerType": "Dokploy",
-  "Type": "cpu",
+  "Type": "CPU",
   "Value": 92.5,
   "Threshold": 85.0,
-  "Message": "CPU usage exceeded threshold",
+  "Message": "CPU usage (92.50%) exceeded threshold (85.00%)",
   "Timestamp": "2024-11-01T12:05:00Z",
   "Token": "<your-token>"
 }
 ```
 
-The `Token` field in the payload allows you to verify the request came from your monitoring instance.
+The `Type` field is `"CPU"` for CPU alerts and `"Memory"` for memory alerts. The `Token` field in the payload allows you to verify the request came from your monitoring instance.
 
 Dokploy also integrates with its notification system: configure notification channels (Slack, Discord, email, webhooks, etc.) in **Settings → Notifications** so that threshold breaches are routed to your team automatically.
 

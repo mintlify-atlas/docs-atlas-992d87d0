@@ -59,7 +59,7 @@ Retrieve the full deployment history for a single application.
 
 ```bash
 curl -G 'https://your-instance.com/api/deployment.all' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   --data-urlencode 'applicationId=app_xyz789'
 ```
 
@@ -79,7 +79,7 @@ Retrieve deployments across all services — applications and Compose stacks —
 
 ```bash
 curl -G 'https://your-instance.com/api/deployment.allCentralized' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   --data-urlencode 'page=1' \
   --data-urlencode 'limit=20'
 ```
@@ -100,7 +100,7 @@ Forcefully terminate a deployment that is stuck or running unexpectedly long.
 
 ```bash
 curl -X POST 'https://your-instance.com/api/deployment.killProcess' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "deploymentId": "dep_abc123"
@@ -123,7 +123,7 @@ Roll back an application to a previously deployed Docker image. Rollbacks are on
 
 ```bash
 curl -X POST 'https://your-instance.com/api/rollback.rollback' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "applicationId": "app_xyz789",
@@ -159,7 +159,7 @@ List all preview deployments for an application, typically one per open pull req
 
 ```bash
 curl -G 'https://your-instance.com/api/previewDeployment.all' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   --data-urlencode 'applicationId=app_xyz789'
 ```
 

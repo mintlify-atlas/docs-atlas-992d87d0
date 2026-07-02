@@ -60,7 +60,7 @@ Create a new project in your Dokploy organization.
 
 ```bash
 curl -X POST 'https://your-instance.com/api/project.create' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "My SaaS Platform",
@@ -100,7 +100,7 @@ Duplicate an environment from an existing project into a new or the same project
 
 ```bash
 curl -X POST 'https://your-instance.com/api/project.duplicate' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "sourceEnvironmentId": "env_prod_001",
@@ -134,7 +134,7 @@ Create a new environment within an existing project. Environments are isolated n
 
 ```bash
 curl -X POST 'https://your-instance.com/api/environment.create' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "staging",
@@ -166,7 +166,7 @@ Search projects by name or description with pagination support.
 
 ```bash
 curl -G 'https://your-instance.com/api/project.search' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   --data-urlencode 'q=saas' \
   --data-urlencode 'limit=10'
 ```
@@ -187,7 +187,7 @@ Delete a project and all its environments and services.
 
 ```bash
 curl -X POST 'https://your-instance.com/api/project.remove' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "projectId": "proj_abc123"

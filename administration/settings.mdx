@@ -1,7 +1,7 @@
 ---
-title: "Dokploy Server Settings and Configuration"
+title: "Configuring Server Settings and Administration in Dokploy"
 sidebarTitle: "Settings"
-description: "Configure server IP, manage Docker cleanup policies, update Dokploy, control the Traefik dashboard, manage SSH keys, and monitor system health from the Settings panel."
+description: "Configure server IP, manage Docker cleanup, update Dokploy, control the Traefik dashboard, manage SSH keys, and monitor system health from Settings."
 ---
 
 The Settings panel is the central place for server administration in Dokploy. From here you can monitor infrastructure health, apply updates, free up disk space by pruning unused Docker resources, configure the master SSH key for remote server connections, manage the Traefik reverse-proxy, and enable GPU workloads — all without leaving the dashboard.
@@ -15,7 +15,7 @@ The Settings panel is the central place for server administration in Dokploy. Fr
 Use the health and version endpoints to confirm Dokploy is running correctly and to stay informed about available updates.
 
 - **`settings.health`** — Executes a lightweight `SELECT 1` against the database. Returns `{ status: "ok" }` on success. Suitable for load-balancer liveness probes and uptime monitors (public endpoint, no authentication required).
-- **`settings.checkInfrastructureHealth`** — Checks the health of Postgres, Redis, and Traefik simultaneously. Returns a structured object with a `status` field for each service (`"healthy"` / `"unhealthy"`). On Dokploy Cloud all three are reported as healthy automatically.
+- **`settings.checkInfrastructureHealth`** — Checks the health of Postgres, Redis, and Traefik simultaneously. Returns a structured object with a `status` field for each service (`"healthy"` / `"unhealthy"`). On Dokploy Cloud all three are reported as healthy automatically. Requires admin role.
 - **`settings.getDokployVersion`** — Returns the currently running Dokploy package version string (e.g., `"0.18.4"`).
 - **`settings.getReleaseTag`** — Returns the Docker image tag used for the running Dokploy container (e.g., `"canary"` or `"latest"`).
 

@@ -4,7 +4,7 @@ sidebarTitle: "Databases"
 description: "Provision and manage PostgreSQL, MySQL, MariaDB, MongoDB, Redis, and libSQL databases with full lifecycle control via the Databases API."
 ---
 
-Dokploy supports six managed database types — PostgreSQL, MySQL, MariaDB, MongoDB, Redis, and libSQL. Each database follows the same lifecycle pattern: create, configure, deploy, start/stop, and remove. Databases can expose an external port for direct access and accept environment-variable overrides. All database endpoints follow the pattern `/<type>.<action>`.
+Dokploy supports five managed database types — PostgreSQL, MySQL, MariaDB, MongoDB, and Redis. Each database follows the same lifecycle pattern: create, configure, deploy, start/stop, and remove. Databases can expose an external port for direct access and accept environment-variable overrides. All database endpoints follow the pattern `/<type>.<action>`.
 
 ## Endpoint Summary
 
@@ -20,7 +20,9 @@ Dokploy supports six managed database types — PostgreSQL, MySQL, MariaDB, Mong
 | POST | `/postgres.saveExternalPort` | Expose an external port |
 | POST | `/postgres.update` | Update database configuration |
 | POST | `/postgres.rebuild` | Rebuild the database container |
+| POST | `/postgres.reload` | Reload the database service |
 | POST | `/postgres.move` | Move to another environment |
+| GET | `/postgres.search` | Search PostgreSQL databases |
 | POST | `/mysql.create` | Create a MySQL database |
 | GET | `/mysql.one` | Fetch a MySQL database |
 | POST | `/mysql.start` | Start the database container |
@@ -31,7 +33,9 @@ Dokploy supports six managed database types — PostgreSQL, MySQL, MariaDB, Mong
 | POST | `/mysql.saveExternalPort` | Expose an external port |
 | POST | `/mysql.update` | Update database configuration |
 | POST | `/mysql.rebuild` | Rebuild the container |
+| POST | `/mysql.reload` | Reload the database service |
 | POST | `/mysql.move` | Move to another environment |
+| GET | `/mysql.search` | Search MySQL databases |
 | POST | `/mariadb.create` | Create a MariaDB database |
 | GET | `/mariadb.one` | Fetch a MariaDB database |
 | POST | `/mariadb.deploy` | Deploy the database |
@@ -42,7 +46,9 @@ Dokploy supports six managed database types — PostgreSQL, MySQL, MariaDB, Mong
 | POST | `/mariadb.saveExternalPort` | Expose an external port |
 | POST | `/mariadb.update` | Update configuration |
 | POST | `/mariadb.rebuild` | Rebuild the container |
+| POST | `/mariadb.reload` | Reload the database service |
 | POST | `/mariadb.move` | Move to another environment |
+| GET | `/mariadb.search` | Search MariaDB databases |
 | POST | `/mongo.create` | Create a MongoDB database |
 | GET | `/mongo.one` | Fetch a MongoDB database |
 | POST | `/mongo.deploy` | Deploy the database |
@@ -53,7 +59,9 @@ Dokploy supports six managed database types — PostgreSQL, MySQL, MariaDB, Mong
 | POST | `/mongo.saveExternalPort` | Expose an external port |
 | POST | `/mongo.update` | Update configuration |
 | POST | `/mongo.rebuild` | Rebuild the container |
+| POST | `/mongo.reload` | Reload the database service |
 | POST | `/mongo.move` | Move to another environment |
+| GET | `/mongo.search` | Search MongoDB databases |
 | POST | `/redis.create` | Create a Redis instance |
 | GET | `/redis.one` | Fetch a Redis instance |
 | POST | `/redis.deploy` | Deploy the instance |
@@ -64,7 +72,9 @@ Dokploy supports six managed database types — PostgreSQL, MySQL, MariaDB, Mong
 | POST | `/redis.saveExternalPort` | Expose an external port |
 | POST | `/redis.update` | Update configuration |
 | POST | `/redis.rebuild` | Rebuild the container |
+| POST | `/redis.reload` | Reload the Redis service |
 | POST | `/redis.move` | Move to another environment |
+| GET | `/redis.search` | Search Redis instances |
 
 ---
 
@@ -97,7 +107,7 @@ All database types share the same creation pattern. Supply a `name`, the target 
 
     ```bash
     curl -X POST 'https://your-instance.com/api/postgres.create' \
-      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'x-api-key: YOUR_API_KEY' \
       -H 'Content-Type: application/json' \
       -d '{
         "name": "my-postgres",
@@ -127,7 +137,7 @@ All database types share the same creation pattern. Supply a `name`, the target 
 
     ```bash
     curl -X POST 'https://your-instance.com/api/mysql.create' \
-      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'x-api-key: YOUR_API_KEY' \
       -H 'Content-Type: application/json' \
       -d '{
         "name": "my-mysql",
@@ -153,7 +163,7 @@ All database types share the same creation pattern. Supply a `name`, the target 
 
     ```bash
     curl -X POST 'https://your-instance.com/api/mongo.create' \
-      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'x-api-key: YOUR_API_KEY' \
       -H 'Content-Type: application/json' \
       -d '{
         "name": "my-mongo",
@@ -178,7 +188,7 @@ All database types share the same creation pattern. Supply a `name`, the target 
 
     ```bash
     curl -X POST 'https://your-instance.com/api/redis.create' \
-      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'x-api-key: YOUR_API_KEY' \
       -H 'Content-Type: application/json' \
       -d '{
         "name": "my-redis",
@@ -190,7 +200,7 @@ All database types share the same creation pattern. Supply a `name`, the target 
   <Tab title="MariaDB">
     ```bash
     curl -X POST 'https://your-instance.com/api/mariadb.create' \
-      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'x-api-key: YOUR_API_KEY' \
       -H 'Content-Type: application/json' \
       -d '{
         "name": "my-mariadb",
@@ -216,7 +226,7 @@ After creation, call the deploy endpoint to start the container.
   <Tab title="PostgreSQL">
     ```bash
     curl -X POST 'https://your-instance.com/api/postgres.deploy' \
-      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'x-api-key: YOUR_API_KEY' \
       -H 'Content-Type: application/json' \
       -d '{ "postgresId": "pg_abc123" }'
     ```
@@ -224,7 +234,7 @@ After creation, call the deploy endpoint to start the container.
   <Tab title="MySQL">
     ```bash
     curl -X POST 'https://your-instance.com/api/mysql.deploy' \
-      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'x-api-key: YOUR_API_KEY' \
       -H 'Content-Type: application/json' \
       -d '{ "mysqlId": "mysql_abc123" }'
     ```
@@ -232,7 +242,7 @@ After creation, call the deploy endpoint to start the container.
   <Tab title="MongoDB">
     ```bash
     curl -X POST 'https://your-instance.com/api/mongo.deploy' \
-      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'x-api-key: YOUR_API_KEY' \
       -H 'Content-Type: application/json' \
       -d '{ "mongoId": "mongo_abc123" }'
     ```
@@ -240,7 +250,7 @@ After creation, call the deploy endpoint to start the container.
   <Tab title="Redis">
     ```bash
     curl -X POST 'https://your-instance.com/api/redis.deploy' \
-      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'x-api-key: YOUR_API_KEY' \
       -H 'Content-Type: application/json' \
       -d '{ "redisId": "redis_abc123" }'
     ```
@@ -264,7 +274,7 @@ Expose a database port on the host so external tools (e.g., database clients) ca
 
     ```bash
     curl -X POST 'https://your-instance.com/api/postgres.saveExternalPort' \
-      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'x-api-key: YOUR_API_KEY' \
       -H 'Content-Type: application/json' \
       -d '{
         "postgresId": "pg_abc123",
@@ -275,7 +285,7 @@ Expose a database port on the host so external tools (e.g., database clients) ca
   <Tab title="MySQL">
     ```bash
     curl -X POST 'https://your-instance.com/api/mysql.saveExternalPort' \
-      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'x-api-key: YOUR_API_KEY' \
       -H 'Content-Type: application/json' \
       -d '{
         "mysqlId": "mysql_abc123",

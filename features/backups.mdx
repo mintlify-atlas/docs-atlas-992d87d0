@@ -1,12 +1,12 @@
 ---
-title: "Automated Database Backups with Dokploy"
+title: "Automated PostgreSQL, MySQL, and MongoDB Backup Jobs"
 sidebarTitle: "Backups"
-description: "Schedule automated backups for PostgreSQL, MySQL, MariaDB, MongoDB, and more to S3-compatible object storage, with manual trigger support and backup file browsing."
+description: "Schedule automated backups for PostgreSQL, MySQL, MariaDB, MongoDB, and libsql to any S3-compatible bucket, with manual triggers and file browsing."
 ---
 
 Dokploy includes a built-in backup system that can automatically dump and upload your databases to any S3-compatible object storage bucket on a cron schedule. Backups are managed per-service — each database or Compose stack can have its own independent backup schedule, destination, and retention policy — so you never have to rely on a separate cron server or third-party backup tool.
 
-## Supported Databases
+## Supported Backup Sources
 
 Dokploy can back up the following service types:
 
@@ -17,10 +17,11 @@ Dokploy can back up the following service types:
 | **MariaDB** | `mariadb-dump` |
 | **MongoDB** | `mongodump` |
 | **libsql** | libsql snapshot |
-| **Docker Compose (web server)** | Compose web server backup |
+| **Docker Compose** | Compose service backup |
+| **Web Server** | Web server backup |
 
 <Note>
-  Redis backups are not included in the database backup system because Redis persistence (RDB / AOF) is managed within the container. Use Docker volume backups (see [Volume Backups](#volume-backups) below) to protect Redis data.
+  Redis backups are not included in the database backup system because Redis persistence (RDB / AOF) is managed within the container. Use Docker volume backups to protect Redis data.
 </Note>
 
 ## Storage Destinations
@@ -107,7 +108,7 @@ Dokploy uses [rclone](https://rclone.org/) under the hood to transfer backup fil
 
 You can trigger a backup at any time without waiting for the scheduled run. From the **Backups** tab on any database service, click the **Run Now** (or **Manual Backup**) button next to a configured backup entry. The backup job runs immediately and uploads to the configured destination.
 
-Manual backups are available for all supported database types:
+Manual backups are available for all supported service types:
 
 - `manualBackupPostgres`
 - `manualBackupMySql`
@@ -136,7 +137,8 @@ Supported restore targets mirror the backup sources:
 - MariaDB → `mariadb`
 - MongoDB → `mongorestore`
 - libsql → libsql restore
-- Compose web server → filesystem restore
+- Docker Compose → Compose service restore
+- Web Server → web server restore
 
 <Tip>
   Always test your restore procedure before you need it in a real incident. Restore a backup to a separate staging database and verify the data is intact. A backup you have never tested is a backup you cannot rely on.
@@ -144,6 +146,4 @@ Supported restore targets mirror the backup sources:
 
 ## Volume Backups
 
-In addition to database-level dumps, Dokploy supports **Volume Backups** for Docker volumes — useful for databases like Redis or any service that stores data on disk in a non-SQL format.
-
-Volume backups are configured separately under **Settings → Volume Backups** and can be scheduled and sent to the same S3-compatible destinations as database backups. Each volume backup is associated with a specific service (application, compose, or database) and uses `rclone` to sync the volume content to the bucket.
+In addition to database-level dumps, Dokploy supports **Volume Backups** for Docker volumes. Volume backups are configured per-service and can be scheduled to run against the same S3-compatible destinations as database backups. Supported service types for volume backups include applications, Compose stacks, and all database types (PostgreSQL, MySQL, MariaDB, MongoDB, Redis, libsql).

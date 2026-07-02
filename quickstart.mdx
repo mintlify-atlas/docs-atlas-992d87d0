@@ -1,5 +1,5 @@
 ---
-title: "Get Started with Dokploy in Minutes"
+title: "Dokploy Quickstart: Deploy Your First App in Minutes"
 sidebarTitle: "Quickstart"
 description: "Install Dokploy on your VPS, deploy your first application, and go live with a custom domain and SSL certificate in under 10 minutes."
 ---
@@ -40,7 +40,7 @@ Before you begin, make sure you have:
     ```
 
     The script will:
-    1. Install **Docker Engine** (version 28.x) if not already present
+    1. Install **Docker Engine** if not already present
     2. Initialise a **Docker Swarm** cluster on the current node
     3. Pull and start the Dokploy container stack (Dokploy app, PostgreSQL, Redis, Traefik)
     4. Write default Traefik configuration to `/etc/dokploy/traefik/`
@@ -56,7 +56,7 @@ Before you begin, make sure you have:
   <Step title="Access the Dashboard">
     Once the script finishes, open your browser and navigate to:
 
-    ```
+    ```text
     http://your-server-ip:3000
     ```
 
@@ -123,7 +123,7 @@ Now that Dokploy is running and you've deployed your first application, explore 
 
 <CardGroup cols={2}>
   <Card title="Applications" icon="rocket" href="/features/applications">
-    Learn about build methods, environment variables, rolling deployments, rollbacks, and preview deployments.
+    Learn about build methods, environment variables, and deployment configuration.
   </Card>
   <Card title="Databases" icon="database" href="/features/databases">
     Provision MySQL, PostgreSQL, MongoDB, MariaDB, libsql, or Redis instances and connect them to your applications.
@@ -132,6 +132,6 @@ Now that Dokploy is running and you've deployed your first application, explore 
     Connect GitHub, GitLab, Bitbucket, or a self-hosted Gitea instance to enable automatic deployments on push.
   </Card>
   <Card title="API Reference" icon="code" href="/api-reference/overview">
-    Manage projects, applications, and databases programmatically via the Dokploy REST API or CLI.
+    Manage projects, applications, and databases programmatically via the Dokploy API.
   </Card>
 </CardGroup>

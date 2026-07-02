@@ -1,7 +1,7 @@
 ---
-title: "Docker Compose Deployments in Dokploy"
+title: "Docker Compose Multi-Container Deployments in Dokploy"
 sidebarTitle: "Docker Compose"
-description: "Deploy multi-container applications using standard docker-compose.yml files, with Git integration, environment variable management, and per-service monitoring."
+description: "Deploy multi-container applications using docker-compose.yml files with Git integration, inline YAML, templates, and per-service log monitoring."
 ---
 
 Dokploy has native support for Docker Compose, letting you manage the full lifecycle of multi-container stacks — web servers, databases, workers, caches — using the same `docker-compose.yml` format you already know. Compose stacks can be sourced from a Git repository, pasted in as raw YAML, or bootstrapped from one of Dokploy's built-in templates, and every service in the stack gets its own log stream and status indicator in the dashboard.
@@ -48,11 +48,11 @@ Updates follow the same flow: a new commit triggers a `docker compose pull && do
 
     ```text
     Source type options:
-      github   — OAuth app integration with GitHub
-      gitlab   — OAuth app integration with GitLab
-      gitea    — OAuth app integration with Gitea
+      github    — OAuth app integration with GitHub
+      gitlab    — OAuth app integration with GitLab
+      gitea     — OAuth app integration with Gitea
       bitbucket — OAuth app integration with Bitbucket
-      git      — Raw Git URL with optional SSH key
+      git       — Raw Git URL with optional SSH key
     ```
 
     Set the **branch** and optionally the **Compose path** if the file is not at the repo root (e.g. `./infra/docker-compose.yml`).
@@ -62,7 +62,7 @@ Updates follow the same flow: a new commit triggers a `docker compose pull && do
     </Note>
   </Tab>
   <Tab title="Raw YAML">
-    Paste your `docker-compose.yml` content directly into the **Compose File** editor in the dashboard. No repository needed. Edits to the inline file are saved immediately and take effect on the next deploy.
+    Paste your `docker-compose.yml` content directly into the **Compose File** editor in the dashboard. The source type for this mode is `raw` — no repository needed. Edits to the inline file are saved immediately and take effect on the next deploy.
 
     ```yaml
     # Example inline compose file

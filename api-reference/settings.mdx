@@ -21,7 +21,7 @@ The Settings API is the control plane for your entire Dokploy instance. It cover
 | POST | `/settings.reloadServer` | Reload the Dokploy server process |
 | POST | `/settings.reloadTraefik` | Reload the Traefik reverse proxy |
 | POST | `/settings.toggleDashboard` | Enable or disable the Dokploy dashboard |
-| GET | `/settings.getUpdateData` | Check for available updates |
+| POST | `/settings.getUpdateData` | Check for available updates |
 | POST | `/settings.updateServer` | Trigger a Dokploy self-update |
 | GET | `/settings.getOpenApiDocument` | Download the OpenAPI specification |
 | POST | `/settings.setupGPU` | Configure GPU support for containers |
@@ -63,7 +63,7 @@ The Settings API is the control plane for your entire Dokploy instance. It cover
 | POST | `/user.assignPermissions` | Assign project permissions to a user |
 | POST | `/user.sendInvitation` | Send an email invitation |
 | GET | `/user.getInvitations` | List pending invitations |
-| POST | `/user.createApiKey` | Create an API key for a user |
+| POST | `/user.createApiKey` | Create an API key for the authenticated user |
 | POST | `/user.deleteApiKey` | Delete an API key |
 | POST | `/user.generateToken` | Generate a temporary session token |
 
@@ -118,7 +118,7 @@ Simple health check to verify the API is reachable and authenticated.
 
 ```bash
 curl 'https://your-instance.com/api/settings.health' \
-  -H 'Authorization: Bearer YOUR_API_KEY'
+  -H 'x-api-key: YOUR_API_KEY'
 ```
 
 ---
@@ -133,7 +133,7 @@ Run all Docker cleanup operations in a single call — removes unused images, vo
 
 ```bash
 curl -X POST 'https://your-instance.com/api/settings.cleanAll' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{}'
 ```
@@ -142,27 +142,61 @@ curl -X POST 'https://your-instance.com/api/settings.cleanAll' \
 
 ### `POST /user.createApiKey`
 
-Generate a new API key for a user. The key is returned only once — store it securely.
-
-<ParamField body="userId" type="string" required>
-  ID of the user to create the API key for.
-</ParamField>
+Generate a new API key for the currently authenticated user. The key is returned only once — store it securely.
 
 <ParamField body="name" type="string" required>
-  Descriptive name for the API key (e.g., `ci-pipeline`).
+  Descriptive label for the API key (e.g., `ci-pipeline`).
 </ParamField>
 
-<ResponseField name="token" type="string">
-  The generated API key. Only returned at creation time.
+<ParamField body="metadata.organizationId" type="string" required>
+  The organization the key is scoped to. The authenticated user must be a member.
+</ParamField>
+
+<ParamField body="prefix" type="string">
+  Optional short string prepended to the key value (e.g., `ci_`).
+</ParamField>
+
+<ParamField body="expiresIn" type="number">
+  Time-to-live in seconds. Omit for a non-expiring key.
+</ParamField>
+
+<ParamField body="rateLimitEnabled" type="boolean">
+  Enable per-key rate limiting.
+</ParamField>
+
+<ParamField body="rateLimitTimeWindow" type="number">
+  Rate limit window duration in milliseconds.
+</ParamField>
+
+<ParamField body="rateLimitMax" type="number">
+  Maximum requests allowed within the time window.
+</ParamField>
+
+<ParamField body="remaining" type="number">
+  Total number of requests allowed before the key is exhausted. Omit for unlimited.
+</ParamField>
+
+<ResponseField name="key" type="string">
+  The generated API key value. **Only returned at creation time** — store it immediately.
+</ResponseField>
+
+<ResponseField name="id" type="string">
+  Unique ID of the API key record. Use this when deleting the key.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The label assigned to the key.
 </ResponseField>
 
 ```bash
 curl -X POST 'https://your-instance.com/api/user.createApiKey' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
-    "userId": "usr_abc123",
-    "name": "ci-pipeline"
+    "name": "ci-pipeline",
+    "metadata": {
+      "organizationId": "org_abc123"
+    }
   }'
 ```
 
@@ -202,7 +236,7 @@ Register a new S3-compatible backup destination.
 
 ```bash
 curl -X POST 'https://your-instance.com/api/destination.create' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "Cloudflare R2 Backups",
@@ -239,7 +273,7 @@ Create a cron-based maintenance or task schedule.
 
 ```bash
 curl -X POST 'https://your-instance.com/api/schedule.create' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "nightly-cleanup",
@@ -272,7 +306,7 @@ Register a private container registry so Dokploy can pull images during deployme
 
 ```bash
 curl -X POST 'https://your-instance.com/api/registry.create' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "GHCR",
@@ -291,5 +325,5 @@ curl -X POST 'https://your-instance.com/api/registry.create' \
 </Tip>
 
 <Note>
-  After calling `user.createApiKey`, copy the returned `token` immediately — Dokploy stores only a hashed version and cannot show it again.
+  After calling `user.createApiKey`, copy the returned `key` value immediately — Dokploy stores only a hashed version and cannot show it again.
 </Note>

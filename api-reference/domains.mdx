@@ -82,7 +82,7 @@ Attach a custom domain to an application or Compose service. Traefik will start 
 
 ```bash
 curl -X POST 'https://your-instance.com/api/domain.create' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "host": "app.example.com",
@@ -113,7 +113,7 @@ Automatically generate a `traefik.me`-based wildcard subdomain for the service â
 
 ```bash
 curl -X POST 'https://your-instance.com/api/domain.generateDomain' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "applicationId": "app_xyz789"
@@ -140,7 +140,7 @@ Upload a custom TLS certificate and private key for use with domains.
 
 ```bash
 curl -X POST 'https://your-instance.com/api/certificates.create' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "example.com wildcard",
@@ -169,7 +169,7 @@ Add HTTP Basic Authentication to a domain. All requests to the domain will promp
 
 ```bash
 curl -X POST 'https://your-instance.com/api/security.create' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "applicationId": "app_xyz789",
@@ -202,7 +202,7 @@ Expose a TCP or UDP port on the host to route traffic directly to a container po
 
 ```bash
 curl -X POST 'https://your-instance.com/api/port.create' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "applicationId": "app_xyz789",

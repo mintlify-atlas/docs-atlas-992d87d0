@@ -1,5 +1,5 @@
 ---
-title: "Self-Host Dokploy on Your VPS"
+title: "Self-Hosting Dokploy: Requirements and Configuration"
 sidebarTitle: "Self-Hosting"
 description: "Requirements, supported operating systems, port configuration, and production hardening tips for running Dokploy on your own server."
 ---
@@ -13,7 +13,7 @@ Self-hosting Dokploy gives you complete control over your deployment infrastruct
 | **CPU** | 1 core | 2+ cores |
 | **RAM** | 2 GB | 4 GB |
 | **Disk** | 20 GB | 30 GB+ |
-| **Docker** | 24+ (auto-installed) | 28+ (auto-installed) |
+| **Docker** | auto-installed | auto-installed |
 
 **Supported operating systems:**
 
@@ -25,7 +25,7 @@ Self-hosting Dokploy gives you complete control over your deployment infrastruct
 - CentOS 8+
 
 <Note>
-  The install script installs Docker Engine automatically if it is not already present. You do not need to pre-install Docker. The script installs Docker version 28.x.
+  The install script installs Docker Engine automatically if it is not already present. You do not need to pre-install Docker before running the install script.
 </Note>
 
 ## Required Ports
@@ -54,23 +54,28 @@ curl -sSL https://dokploy.com/install.sh | bash
 
 The install script performs these steps in order:
 
-1. **Installs Docker Engine** (v28.x) using Docker's official install script, if not already present.
+1. **Installs Docker Engine** using Docker's official install script, if not already present.
 2. **Initialises Docker Swarm** on the current node as a manager, enabling multi-node scaling when you are ready.
 3. **Creates Docker volumes** for PostgreSQL and Redis data persistence.
 4. **Writes default Traefik configuration** to `/etc/dokploy/traefik/`, including the main `traefik.yml` and a `dynamic/` directory that Dokploy updates at runtime.
-5. **Starts the Dokploy stack** as Docker services: the Dokploy application (Next.js + tRPC), PostgreSQL, Redis, and Traefik.
+5. **Starts the Dokploy stack** as Docker services: the Dokploy application, PostgreSQL, Redis, and Traefik.
 6. **Prints the dashboard URL** (`http://your-server-ip:3000`) when all services are healthy.
 
 ## Post-Installation
 
 ### Initial Admin Account
 
-On first visit to `http://your-server-ip:3000` you will be prompted to create the initial administrator account. This account has full access to all projects and settings. Store the credentials securely — if you lose the password you can reset it from the server with:
+On first visit to `http://your-server-ip:3000` you will be prompted to create the initial administrator account. This account has full access to all projects and settings. Store the credentials securely.
+
+### Resetting a Lost Password
+
+If you lose your password, you can reset it from the server. The CONTRIBUTING guide documents the following command for development environments:
 
 ```bash
-# Inside the Dokploy container
-docker exec -it $(docker ps -qf "name=dokploy") pnpm run reset-password
+pnpm run reset-password
 ```
+
+For a production deployment, refer to the [Dokploy documentation](https://docs.dokploy.com) or the [Discord community](https://discord.gg/2tBnJ3jDJc) for the current recommended procedure.
 
 ### Changing the Dashboard Port
 
@@ -103,6 +108,9 @@ All persistent data is stored in Docker-managed volumes and on the host filesyst
 | `/etc/dokploy/logs/` | Deployment and server logs |
 | `/etc/dokploy/ssh/` | SSH keys for remote server connections |
 | `/etc/dokploy/monitoring/` | Monitoring data |
+| `/etc/dokploy/registry/` | Registry configuration |
+| `/etc/dokploy/schedules/` | Scheduled task configuration |
+| `/etc/dokploy/volume-backups/` | Volume backup files |
 | Docker volume: `dokploy-postgres-data` | PostgreSQL database files (Dokploy's own metadata) |
 | Docker volume: `dokploy-redis-data` | Redis persistence files |
 

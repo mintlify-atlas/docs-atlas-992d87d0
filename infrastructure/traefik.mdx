@@ -1,7 +1,7 @@
 ---
-title: "Traefik Reverse Proxy Configuration in Dokploy"
+title: "Configuring Traefik Reverse Proxy for Dokploy Deployments"
 sidebarTitle: "Traefik"
-description: "Understand how Dokploy uses Traefik for routing, SSL termination, load balancing, and middleware — and how to customize the Traefik configuration for advanced use cases."
+description: "Learn how Dokploy uses Traefik for routing, SSL termination, and middleware — and how to customize the configuration for advanced use cases."
 ---
 
 Every application deployed in Dokploy is automatically exposed to the internet through [Traefik](https://traefik.io/traefik/), a modern reverse proxy and load balancer. Dokploy manages the full lifecycle of Traefik configuration: it generates routing rules when you add a domain, requests and renews Let's Encrypt TLS certificates automatically, and provides first-class UI controls for editing the raw configuration when you need to go beyond the defaults.

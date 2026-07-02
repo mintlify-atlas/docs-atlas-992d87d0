@@ -1,7 +1,7 @@
 ---
-title: "Deployment Notifications and Alerts"
+title: "Dokploy Deployment Notifications and Alert Channels"
 sidebarTitle: "Notifications"
-description: "Get notified when deployments succeed or fail via Slack, Discord, Telegram, Email, Resend, Gotify, Ntfy, Microsoft Teams, Lark, Pushover, Mattermost, and custom webhooks."
+description: "Send deployment alerts via Slack, Discord, Telegram, Email, Gotify, Ntfy, Teams, Lark, Pushover, Mattermost, Resend, or a custom webhook endpoint."
 ---
 
 Knowing immediately when a deployment succeeds, fails, or when your server is running low on resources is critical for unattended production workloads. Dokploy's notification system lets you configure one or more channels so that important events are always surfaced in the tools your team already uses — whether that's a Slack channel, a Telegram chat, an email inbox, or a custom webhook endpoint.
@@ -105,7 +105,8 @@ Discord notifications are sent as rich embed messages. You can optionally enable
 |---|---|
 | **Name** | A friendly label for this notification entry. |
 | **Server URL** | Base URL of your Gotify instance (e.g. `https://gotify.example.com`). |
-| **Token** | An application token generated in the Gotify UI. |
+| **App Token** | An application token (`appToken`) generated in the Gotify UI. |
+| **Priority** | Notification priority level (integer, minimum `1`). |
 
 ### Ntfy
 
@@ -114,7 +115,8 @@ Discord notifications are sent as rich embed messages. You can optionally enable
 | **Name** | A friendly label for this notification entry. |
 | **Server URL** | Base URL of your ntfy instance or `https://ntfy.sh`. |
 | **Topic** | The ntfy topic to publish to. |
-| **Token** | An access token if your ntfy server requires authentication (optional). |
+| **Priority** | Notification priority level (integer, minimum `1`). |
+| **Access Token** | An access token (`accessToken`) if your ntfy server requires authentication (optional). |
 
 ### Microsoft Teams
 
@@ -135,8 +137,8 @@ Discord notifications are sent as rich embed messages. You can optionally enable
 | Field | Description |
 |---|---|
 | **Name** | A friendly label for this notification entry. |
-| **User Key** | Your Pushover user key from the [Pushover dashboard](https://pushover.net/). |
-| **Token** | The API token of the Pushover application you created. |
+| **User Key** | Your Pushover user key (`userKey`) from the [Pushover dashboard](https://pushover.net/). |
+| **API Token** | The API token (`apiToken`) of the Pushover application you created. |
 
 ### Mattermost
 
@@ -144,8 +146,16 @@ Discord notifications are sent as rich embed messages. You can optionally enable
 |---|---|
 | **Name** | A friendly label for this notification entry. |
 | **Webhook URL** | The incoming webhook URL from **Integrations → Incoming Webhooks** in Mattermost. |
-| **Channel** | The Mattermost channel to post to (e.g. `deployments`). |
+| **Channel** | The Mattermost channel to post to (e.g. `deployments`). Optional. |
 | **Username** | Optional display name for the bot (defaults to `Dokploy Bot`). |
+
+### Custom Webhook
+
+| Field | Description |
+|---|---|
+| **Name** | A friendly label for this notification entry. |
+| **Endpoint** | The full URL (`endpoint`) that Dokploy will POST the JSON notification payload to. |
+| **Headers** | Optional map of HTTP headers (key/value pairs) to include with every request (e.g. an `Authorization` header). |
 
 ---
 

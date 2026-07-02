@@ -1,7 +1,7 @@
 ---
-title: "Audit Logs for Compliance and Security"
+title: "Audit Logs for Compliance and Security — Dokploy"
 sidebarTitle: "Audit Logs"
-description: "Track all user actions in Dokploy with audit logs — who created, updated, or deleted resources and when — for compliance, debugging, and security investigations."
+description: "Track every user action in Dokploy — who created, updated, or deleted resources and when — for compliance, security investigations, and debugging."
 ---
 
 Audit logs provide a complete, tamper-evident record of every action taken inside your Dokploy instance. Every time a user creates a project, deploys an application, updates server settings, adds a domain, or even logs in or out, an entry is written to the audit log with the actor's identity, what they did, and when they did it. This makes it straightforward to answer questions like "who deleted the production database?" or "which user changed the Traefik configuration last Tuesday?" — essential for compliance audits, security investigations, and operational debugging.
@@ -52,10 +52,10 @@ The full set of auditable resource types is:
 
 ## Querying Audit Logs — `auditLog.all`
 
-The `auditLog.all` query accepts the following input:
+The `auditLog.all` query accepts the following input and returns `{ logs, total }` — an array of log entries and the total matching count for pagination:
 
 ```ts
-await trpc.auditLog.all.query({
+const { logs, total } = await trpc.auditLog.all.query({
   // --- Filters (all optional) ---
   userId:       "user_01abc",          // filter by actor user ID
   userEmail:    "alice@example.com",   // filter by actor email (partial match)
@@ -77,7 +77,7 @@ Permitted values for the `resourceType` filter: `project`, `service`, `environme
 
 ## Audit Log Entry Fields
 
-Each entry returned by `auditLog.all` has the following shape:
+Each entry in the `logs` array returned by `auditLog.all` has the following shape:
 
 ```json
 {
@@ -115,25 +115,25 @@ All filter parameters to `auditLog.all` are optional and combinable. Common patt
 
 ```ts
 // All deploys in the last 7 days
-await trpc.auditLog.all.query({
+const { logs: recentDeploys } = await trpc.auditLog.all.query({
   action: "deploy",
   from: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
 });
 
 // All changes made by a specific user
-await trpc.auditLog.all.query({
+const { logs: userLogs } = await trpc.auditLog.all.query({
   userId: "user_01abc",
   limit: 100,
 });
 
 // All delete actions on servers
-await trpc.auditLog.all.query({
+const { logs: serverDeletes } = await trpc.auditLog.all.query({
   action: "delete",
   resourceType: "server",
 });
 
 // All audit events for a named service
-await trpc.auditLog.all.query({
+const { logs: serviceLogs } = await trpc.auditLog.all.query({
   resourceName: "api-server",
   resourceType: "service",
 });
@@ -160,8 +160,8 @@ const allLogs = [];
 
 while (true) {
   const page = await trpc.auditLog.all.query({ limit: PAGE_SIZE, offset });
-  allLogs.push(...page);
-  if (page.length < PAGE_SIZE) break;
+  allLogs.push(...page.logs);
+  if (page.logs.length < PAGE_SIZE) break;
   offset += PAGE_SIZE;
 }
 ```

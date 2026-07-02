@@ -79,7 +79,7 @@ Register a new remote server so Dokploy can deploy workloads on it.
 
 ```bash
 curl -X POST 'https://your-instance.com/api/server.create' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "prod-server-1",
@@ -102,7 +102,7 @@ Install the Dokploy agent and required Docker dependencies on a registered serve
 
 ```bash
 curl -X POST 'https://your-instance.com/api/server.setup' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "serverId": "srv_xyz789"
@@ -129,7 +129,7 @@ Test the SSH connection and confirm the server is reachable before deploying wor
 
 ```bash
 curl -X POST 'https://your-instance.com/api/server.validate' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "serverId": "srv_xyz789"
@@ -160,7 +160,7 @@ Generate a new RSA or Ed25519 key pair and store it in Dokploy. Returns the publ
 
 ```bash
 curl -X POST 'https://your-instance.com/api/sshKey.generate' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "prod-deploy-key",
@@ -192,7 +192,7 @@ Retrieve real-time CPU, memory, and disk utilization for a server.
 
 ```bash
 curl -G 'https://your-instance.com/api/server.getServerMetrics' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   --data-urlencode 'serverId=srv_xyz789'
 ```
 

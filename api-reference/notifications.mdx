@@ -25,16 +25,28 @@ The Notifications API lets you connect Dokploy to any alerting channel so your t
 | POST | `/notification.createResend` | Create a Resend email notification |
 | POST | `/notification.updateResend` | Update a Resend notification |
 | POST | `/notification.testResendConnection` | Test the Resend connection |
+| POST | `/notification.createGotify` | Create a Gotify notification |
+| POST | `/notification.updateGotify` | Update a Gotify notification |
+| POST | `/notification.testGotifyConnection` | Test a Gotify connection |
+| POST | `/notification.createNtfy` | Create an Ntfy notification |
+| POST | `/notification.updateNtfy` | Update an Ntfy notification |
+| POST | `/notification.testNtfyConnection` | Test an Ntfy connection |
+| POST | `/notification.createCustom` | Create a custom webhook notification |
+| POST | `/notification.updateCustom` | Update a custom webhook notification |
+| POST | `/notification.testCustomConnection` | Test a custom webhook connection |
+| POST | `/notification.createLark` | Create a Lark notification |
+| POST | `/notification.updateLark` | Update a Lark notification |
+| POST | `/notification.testLarkConnection` | Test a Lark connection |
+| POST | `/notification.createTeams` | Create a Microsoft Teams notification |
+| POST | `/notification.updateTeams` | Update a Teams notification |
+| POST | `/notification.testTeamsConnection` | Test a Teams connection |
+| POST | `/notification.createPushover` | Create a Pushover notification |
+| POST | `/notification.updatePushover` | Update a Pushover notification |
+| POST | `/notification.testPushoverConnection` | Test a Pushover connection |
 | POST | `/notification.remove` | Delete a notification channel |
 | GET | `/notification.one` | Fetch a notification channel by ID |
 | GET | `/notification.all` | List all notification channels |
 | POST | `/notification.receiveNotification` | Send a test event to a channel |
-| POST | `/notification.createGotify` | Create a Gotify notification |
-| POST | `/notification.createNtfy` | Create an Ntfy notification |
-| POST | `/notification.createCustom` | Create a custom webhook notification |
-| POST | `/notification.createLark` | Create a Lark notification |
-| POST | `/notification.createTeams` | Create a Microsoft Teams notification |
-| POST | `/notification.createPushover` | Create a Pushover notification |
 
 ---
 
@@ -78,7 +90,7 @@ Set up a Slack notification channel using an Incoming Webhook URL.
 
 ```bash
 curl -X POST 'https://your-instance.com/api/notification.createSlack' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "prod-deploy-alerts",
@@ -119,7 +131,7 @@ Set up a Telegram notification using a bot token and chat ID.
 
 ```bash
 curl -X POST 'https://your-instance.com/api/notification.createTelegram' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "telegram-alerts",
@@ -154,7 +166,7 @@ Create a Discord notification channel via a webhook URL.
 
 ```bash
 curl -X POST 'https://your-instance.com/api/notification.createDiscord' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "discord-deploy-bot",
@@ -176,7 +188,7 @@ Send a test message to verify the Slack webhook is working before enabling notif
 
 ```bash
 curl -X POST 'https://your-instance.com/api/notification.testSlackConnection' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "notificationId": "notif_abc123"
@@ -211,7 +223,7 @@ Register a custom HTTP webhook endpoint that receives Dokploy event payloads as 
 
 ```bash
 curl -X POST 'https://your-instance.com/api/notification.createCustom' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "my-webhook",

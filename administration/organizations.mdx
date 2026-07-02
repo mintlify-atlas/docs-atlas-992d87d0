@@ -1,7 +1,7 @@
 ---
-title: "Organizations in Dokploy"
+title: "Managing Organizations and Team Workspaces in Dokploy"
 sidebarTitle: "Organizations"
-description: "Create organizations to group team members, share resources across projects, manage invitations, and control member roles within isolated organizational workspaces."
+description: "Create organizations to group team members, share resources, manage invitations, and control member roles within isolated workspaces in Dokploy."
 ---
 
 Organizations are the top-level workspace unit in Dokploy. Every project, service, server, git provider, and team member belongs to exactly one organization. When multiple teams share a single Dokploy instance — for example, different product squads or customer tenants — each team gets its own isolated organization with its own member roster, permissions, and resource quotas.
@@ -62,6 +62,24 @@ Use `user.all` to list every member of the current organization. Each entry incl
 
 ## Invitations
 
+### Creating and sending an invitation
+
+Use `organization.inviteMember` to create a time-limited invitation (valid 48 hours) for a given email address and role. On Dokploy Cloud the invitation email is dispatched automatically. On self-hosted installations, call `user.sendInvitation` with the returned invitation ID and a configured notification provider ID to send the email.
+
+```typescript
+// Create the invitation
+const invite = await trpc.organization.inviteMember.mutate({
+  email: "alice@example.com",
+  role: "member",
+});
+
+// Self-hosted only: send the invitation email via a configured notification provider
+await trpc.user.sendInvitation.mutate({
+  invitationId: invite.id,
+  notificationId: "notif_abc123",
+});
+```
+
 ### Listing pending invitations
 
 `organization.allInvitations` returns all invitation records for the active organization, sorted by status and expiry date. This includes accepted, expired, and pending entries so you have a full audit trail.
@@ -103,7 +121,7 @@ const active = await trpc.organization.active.query();
 
 ### Updating an organization
 
-`organization.update` lets the organization owner change its `name` or `logo`. Only the owner (verified by `ownerId` on the organization record) may call this endpoint.
+`organization.update` lets the organization owner change its `name` or `logo`. Only the owner (verified by `ownerId` on the organization record or the `owner` member role) may call this endpoint.
 
 ```typescript
 await trpc.organization.update.mutate({

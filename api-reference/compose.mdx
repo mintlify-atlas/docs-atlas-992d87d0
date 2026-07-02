@@ -28,6 +28,11 @@ The Compose API lets you manage Docker Compose stacks as first-class services wi
 | POST | `/compose.cancelDeployment` | Cancel a running or queued deployment |
 | POST | `/compose.import` | Import a Compose stack from a file |
 | GET | `/compose.search` | Search Compose stacks |
+| POST | `/compose.cleanQueues` | Clear the deployment job queue |
+| POST | `/compose.clearDeployments` | Remove old deployment records |
+| POST | `/compose.killBuild` | Abort an in-progress build |
+| POST | `/compose.disconnectGitProvider` | Remove the linked Git provider |
+| GET | `/compose.getDefaultCommand` | Get the default deployment command |
 
 ---
 
@@ -71,7 +76,7 @@ Create a new Docker Compose stack in a project environment.
 
 ```bash
 curl -X POST 'https://your-instance.com/api/compose.create' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "my-stack",
@@ -99,7 +104,7 @@ Trigger a full deployment of the Compose stack, pulling images and applying the 
 
 ```bash
 curl -X POST 'https://your-instance.com/api/compose.deploy' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "composeId": "cmp_xyz789",
@@ -127,7 +132,7 @@ Create and deploy a new Compose stack directly from a built-in template. This is
 
 ```bash
 curl -X POST 'https://your-instance.com/api/compose.deployTemplate' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "id": "wordpress",
@@ -151,7 +156,7 @@ List all service names defined in the stack's Compose file. Useful for populatin
 
 ```bash
 curl -G 'https://your-instance.com/api/compose.loadServices' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   --data-urlencode 'composeId=cmp_xyz789'
 ```
 
@@ -171,7 +176,7 @@ Re-run the last deployment of the Compose stack without re-cloning the source.
 
 ```bash
 curl -X POST 'https://your-instance.com/api/compose.redeploy' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "composeId": "cmp_xyz789"

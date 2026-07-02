@@ -27,6 +27,7 @@ The Git Providers API manages OAuth and token-based connections to your source c
 | POST | `/gitlab.update` | Update a GitLab provider |
 | POST | `/bitbucket.create` | Create a Bitbucket provider |
 | GET | `/bitbucket.one` | Fetch a Bitbucket provider by ID |
+| GET | `/bitbucket.bitbucketProviders` | List all configured Bitbucket providers |
 | GET | `/bitbucket.getBitbucketRepositories` | List Bitbucket repositories |
 | GET | `/bitbucket.getBitbucketBranches` | List branches for a Bitbucket repository |
 | POST | `/bitbucket.testConnection` | Test a Bitbucket provider connection |
@@ -74,7 +75,7 @@ Register a GitLab provider using a Personal Access Token or OAuth token.
 
 ```bash
 curl -X POST 'https://your-instance.com/api/gitlab.create' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "My GitLab",
@@ -107,7 +108,7 @@ Register a Bitbucket Cloud provider using App Password credentials.
 
 ```bash
 curl -X POST 'https://your-instance.com/api/bitbucket.create' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "My Bitbucket",
@@ -148,7 +149,7 @@ List all repositories accessible to a configured GitHub provider.
 
 ```bash
 curl -G 'https://your-instance.com/api/github.getGithubRepositories' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   --data-urlencode 'githubId=gh_abc123' \
   --data-urlencode 'page=1'
 ```
@@ -173,7 +174,7 @@ List all branches for a specific GitHub repository.
 
 ```bash
 curl -G 'https://your-instance.com/api/github.getGithubBranches' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   --data-urlencode 'repo=my-app' \
   --data-urlencode 'owner=myorg' \
   --data-urlencode 'githubId=gh_abc123'
@@ -203,7 +204,7 @@ Register a self-hosted Gitea instance as a Git provider.
 
 ```bash
 curl -X POST 'https://your-instance.com/api/gitea.create' \
-  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'x-api-key: YOUR_API_KEY' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "Self-hosted Gitea",

@@ -1,5 +1,5 @@
 ---
-title: "Manage Multiple Servers with Dokploy"
+title: "Set Up and Manage Multiple Remote Servers in Dokploy"
 sidebarTitle: "Multi-Server"
 description: "Connect remote VPS servers to your Dokploy instance, deploy applications to any server in your fleet, and manage SSH keys for secure remote access."
 ---
@@ -47,7 +47,7 @@ Applications and databases created inside Dokploy all carry an optional `serverI
     | Main directory | `isMainDirectoryInstalled` |
   </Step>
   <Step title="Run server setup">
-    Click **Setup Server**. This triggers `server.setup` (calls `serverSetup` on the backend), which installs Docker, the Dokploy network, and all required tooling on the remote machine. Setup streams logs back to the dashboard in real time via a WebSocket subscription.
+    Click **Setup Server**. This triggers `server.setup` (calls `serverSetup` on the backend), which installs Docker, the Dokploy network, and all required tooling on the remote machine. Setup streams logs back to the dashboard in real time via a WebSocket subscription (`server.setupWithLogs`).
   </Step>
 </Steps>
 
@@ -61,7 +61,7 @@ Use **Settings → SSH Keys → Generate** (calls `sshKey.generate` → `generat
 
 ### Adding a key manually
 
-If you already have a key pair, use **Add SSH Key** and paste the private key. The public key portion is derived automatically.
+If you already have a key pair, use **Add SSH Key** and paste the private key. The public key portion is derived automatically. This calls `sshKey.create` on the backend.
 
 ### Authorising the key on the remote server
 
@@ -126,13 +126,13 @@ Build concurrency per server can be tuned with `server.updateBuildsConcurrency`.
 
 ## Server Monitoring
 
-Per-server resource metrics are available via `server.getServerMetrics`. This endpoint fetches data from the monitoring sidecar (see [Monitoring](/infrastructure/monitoring)):
+Per-server resource metrics are available via `server.getServerMetrics`. This endpoint fetches time-series data from the monitoring sidecar (see [Monitoring](/infrastructure/monitoring)):
 
 ```typescript
 // Parameters
 {
-  url: string;       // monitoring service URL, e.g. http://<ip>:3001
-  token: string;     // bearer token for the monitoring service
+  url: string;        // monitoring service URL, e.g. http://<ip>:4500
+  token: string;      // bearer token for the monitoring service
   dataPoints: string; // number of historical data points to return
 }
 ```
