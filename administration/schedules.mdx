@@ -1,0 +1,170 @@
+---
+title: "Scheduled Tasks and Cron Jobs in Dokploy"
+sidebarTitle: "Schedules"
+description: "Create cron-based scheduled tasks to run commands inside your applications or Dokploy system jobs on a recurring schedule with full execution history."
+---
+
+Schedules let you automate recurring work without external tools like Kubernetes CronJobs or third-party schedulers. Common use cases include database cleanup scripts, nightly report generation, cache warming, log rotation, and health-check pings. Each schedule stores the cron expression, the shell command, the target container, and a complete deployment history so you can audit every execution.
+
+## Schedule Types
+
+Dokploy supports four schedule types that correspond to different execution targets.
+
+<Tabs>
+  <Tab title="Application Schedule">
+    An **application** schedule runs a command inside a running application container managed by Dokploy. The command is executed in the application's container using the specified shell (`bash` or `sh`) via Docker exec.
+
+    Use this type for tasks that are tightly coupled to your application code — database migrations, queue workers, report generators, or any script already present in your container image.
+
+    ```
+    scheduleType: "application"
+    applicationId: "<your-application-id>"
+    command: "node scripts/cleanup.js"
+    ```
+  </Tab>
+  <Tab title="Compose Schedule">
+    A **compose** schedule targets a specific service inside a Docker Compose stack. You supply the `composeId` of the stack and a `serviceName` to identify which container in the stack should execute the command.
+
+    Use this type for tasks inside multi-container stacks — for example, running a database vacuum on a Postgres service defined in your `docker-compose.yml`.
+
+    ```
+    scheduleType: "compose"
+    composeId: "<your-compose-id>"
+    serviceName: "postgres"
+    command: "psql -U admin -c 'VACUUM ANALYZE;'"
+    ```
+  </Tab>
+  <Tab title="Server Schedule">
+    A **server** schedule runs a command on a remote server registered in Dokploy. Only organization owners and admins can create or manage server-level schedules.
+
+    Use this type for server maintenance tasks — pruning old Docker images, rotating logs, or running OS-level scripts.
+
+    ```
+    scheduleType: "server"
+    serverId: "<your-server-id>"
+    command: "docker system prune -f --volumes"
+    ```
+  </Tab>
+  <Tab title="Dokploy Server Schedule">
+    A **dokploy-server** schedule runs a maintenance task directly on the host machine running Dokploy itself. These schedules are scoped to the active organization and are only available on **self-hosted** installations.
+
+    ```
+    scheduleType: "dokploy-server"
+    command: "find /var/log -name '*.log' -mtime +30 -delete"
+    ```
+
+    <Warning>
+      The `dokploy-server` schedule type is **not available on Dokploy Cloud**. Attempting to create or run a dokploy-server schedule on the Cloud edition returns a `FORBIDDEN` error.
+    </Warning>
+  </Tab>
+</Tabs>
+
+## Creating a Schedule
+
+<Steps>
+  <Step title="Navigate to the service">
+    Open the application, Compose stack, or server you want to schedule tasks for inside the Dokploy dashboard.
+  </Step>
+  <Step title="Open the Schedules tab">
+    Click the **Schedules** tab on the service detail page.
+  </Step>
+  <Step title="Click Add Schedule">
+    Press **Add Schedule** to open the creation form.
+  </Step>
+  <Step title="Set the name and cron expression">
+    Give the schedule a descriptive name and enter a valid cron expression (five fields: minute, hour, day-of-month, month, day-of-week). You can optionally set a `timezone` to pin the schedule to a specific region rather than the server's local time.
+  </Step>
+  <Step title="Enter the command">
+    Type the shell command to run inside the container. Select the shell type (`bash` or `sh`) that matches what is available in your image.
+  </Step>
+  <Step title="Save">
+    Click **Save**. Dokploy calls `schedule.create` internally, registers the cron job with the scheduler, and shows the new schedule in the list. If `enabled` is `true` (the default), the job starts immediately on its next trigger time.
+  </Step>
+</Steps>
+
+```typescript
+// Equivalent API call
+const newSchedule = await trpc.schedule.create.mutate({
+  name: "Nightly DB Cleanup",
+  cronExpression: "0 2 * * *",
+  timezone: "America/New_York",
+  scheduleType: "application",
+  applicationId: "app_abc123",
+  command: "node scripts/db-cleanup.js",
+  shellType: "bash",
+  enabled: true,
+});
+```
+
+## Cron Expression Examples
+
+Standard five-field cron syntax is used. All fields are required.
+
+| Expression | Meaning |
+|------------|---------|
+| `0 0 * * *` | Every day at midnight |
+| `0 */6 * * *` | Every 6 hours (00:00, 06:00, 12:00, 18:00) |
+| `*/15 * * * *` | Every 15 minutes |
+| `0 2 * * 0` | Every Sunday at 2 AM |
+| `0 9 * * 1-5` | Weekdays at 9 AM |
+| `30 8 1 * *` | First day of every month at 8:30 AM |
+| `0 0 1 1 *` | Once a year on January 1st at midnight |
+
+<Note>
+  Cron expressions are evaluated in the **server's local timezone** unless you supply an explicit `timezone` field when creating or updating the schedule. If your team spans multiple time zones, always set `timezone` explicitly (e.g., `"UTC"`, `"Europe/Berlin"`) to avoid unexpected trigger times after daylight-saving transitions.
+</Note>
+
+## Running Manually
+
+To trigger a schedule immediately without waiting for its next cron tick, use `schedule.runManually`. This is useful for testing a new schedule or re-running a failed task.
+
+```typescript
+await trpc.schedule.runManually.mutate({ scheduleId: "sched_abc" });
+```
+
+The same permission checks that apply to creation also apply to manual runs: server-level schedules require owner or admin role; application/compose schedules require the caller to have `schedule.create` permission and access to the parent service.
+
+## Viewing Schedule History
+
+### List schedules for a service
+
+`schedule.list` returns all schedules attached to a given service or server, each including its most recent deployment records ordered by creation date.
+
+```typescript
+const schedules = await trpc.schedule.list.query({
+  id: "app_abc123",
+  scheduleType: "application",
+});
+// Each schedule includes a `deployments` array with execution history
+```
+
+### Inspect a single schedule
+
+`schedule.one` fetches a single schedule by `scheduleId`, including its full configuration and deployment records.
+
+```typescript
+const schedule = await trpc.schedule.one.query({ scheduleId: "sched_abc" });
+// schedule.deployments contains timestamps and status for every past run
+```
+
+## Updating and Deleting
+
+### Update a schedule
+
+`schedule.update` accepts any field from the creation schema plus the required `scheduleId`. If the cron expression or enabled flag changes, Dokploy automatically re-registers (or removes) the underlying cron job.
+
+```typescript
+await trpc.schedule.update.mutate({
+  scheduleId: "sched_abc",
+  cronExpression: "0 3 * * *", // moved from 2 AM to 3 AM
+  enabled: true,
+});
+```
+
+### Delete a schedule
+
+`schedule.delete` stops the cron job, removes it from the scheduler, and deletes the database record along with all execution history.
+
+```typescript
+await trpc.schedule.delete.mutate({ scheduleId: "sched_abc" });
+```

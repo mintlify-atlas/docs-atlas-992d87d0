@@ -1,0 +1,195 @@
+---
+title: "Deploy Applications with Dokploy"
+sidebarTitle: "Applications"
+description: "Deploy Node.js, PHP, Python, Go, Ruby, and any Dockerfile-based app from Git repositories or Docker images with automatic builds and zero-downtime deployments."
+---
+
+Dokploy lets you deploy virtually any application — from Node.js APIs to Python services to static sites — directly from a Git repository or a pre-built Docker image. Once connected, Dokploy handles building, containerising, and routing your app through Traefik, with environment variable management, auto-deploy webhooks, preview environments, and one-click rollbacks all built in.
+
+## Supported Build Types
+
+Dokploy supports six build strategies. Choose the one that matches how your project is structured.
+
+<Tabs>
+  <Tab title="Nixpacks">
+    **Nixpacks** (the default) automatically detects your language and framework, then compiles a build plan without requiring any configuration file. It works with Node.js, Python, Go, Ruby, PHP, Rust, Java, and many other runtimes — the same engine used by Railway.
+
+    ```bash
+    # No configuration needed — Dokploy detects the runtime automatically
+    # Optionally override the build and start commands in the UI
+    ```
+
+    <Note>
+      Nixpacks reads your `package.json`, `requirements.txt`, `go.mod`, `Gemfile`, etc. to detect the correct build plan. You can override the detected install, build, and start commands from the application's **Build** tab.
+    </Note>
+  </Tab>
+  <Tab title="Dockerfile">
+    Point Dokploy at a **Dockerfile** inside your repository. You can customise the Dockerfile path, the Docker build context path, and the target build stage for multi-stage builds.
+
+    ```dockerfile
+    # Example multi-stage Dockerfile
+    FROM node:20-alpine AS builder
+    WORKDIR /app
+    COPY . .
+    RUN npm ci && npm run build
+
+    FROM node:20-alpine AS runner
+    WORKDIR /app
+    COPY --from=builder /app/dist ./dist
+    CMD ["node", "dist/index.js"]
+    ```
+  </Tab>
+  <Tab title="Docker Image">
+    Deploy a **pre-built image** pulled directly from Docker Hub, GitHub Container Registry, or any private registry. No source code or build step is required.
+
+    ```text
+    # Public image
+    nginx:alpine
+
+    # Private registry image
+    registry.example.com/myorg/myapp:1.2.3
+    ```
+
+    Supply registry credentials (username, password, and an optional custom registry URL) in the **Source** tab.
+  </Tab>
+  <Tab title="Static">
+    The **Static** build type runs a build command and then serves the output directory as static files. Ideal for frameworks like Next.js (static export), Astro, Vite, and Create React App.
+
+    Set the **Publish Directory** (e.g. `dist`, `out`, or `build`) in the build configuration. You can also enable **SPA mode** to serve `index.html` for all unknown routes.
+  </Tab>
+  <Tab title="Heroku Buildpacks / Paketo Buildpacks / Railpack">
+    Dokploy also supports **Heroku buildpacks**, **Paketo buildpacks**, and **Railpack** as alternative build systems. These are useful if you already have a buildpack-based workflow and want to keep it working as-is.
+  </Tab>
+  <Tab title="Git (Raw)">
+    The **Git** source type lets you point to any arbitrary Git URL (including self-hosted instances) using an SSH key for authentication. This is the generic fallback for repos not connected through GitHub, GitLab, Gitea, or Bitbucket integrations.
+  </Tab>
+</Tabs>
+
+## Creating an Application
+
+<Steps>
+  <Step title="Create or open a project">
+    Navigate to the Dokploy dashboard and open an existing project, or create a new one. Projects act as logical groupings for related services.
+  </Step>
+  <Step title="Add an Application service">
+    Inside the project, click **Add Service** and choose **Application**.
+  </Step>
+  <Step title="Choose a source">
+    Select your source type:
+    - **GitHub / GitLab / Gitea / Bitbucket** — connect a Git provider integration and pick your repository and branch.
+    - **Git** — enter a raw Git clone URL and optional SSH key.
+    - **Docker Image** — enter an image reference and optional registry credentials.
+    - **Drop** — drag-and-drop a ZIP archive directly into the dashboard for a one-off deployment.
+  </Step>
+  <Step title="Configure build settings">
+    Choose a **Build Type** (Nixpacks, Dockerfile, etc.) and fill in any overrides for install command, build command, start command, and root directory.
+  </Step>
+  <Step title="Set environment variables">
+    Open the **Environment** tab and add any key-value pairs your application needs. Variables are injected at runtime.
+  </Step>
+  <Step title="Deploy">
+    Click **Deploy**. Dokploy queues a build job, streams the logs in real time, and brings the container up once the build succeeds.
+  </Step>
+</Steps>
+
+## Build Configuration
+
+The **Build** tab exposes the following settings:
+
+| Setting | Description |
+|---|---|
+| **Build Type** | `nixpacks`, `dockerfile`, `heroku_buildpacks`, `paketo_buildpacks`, `static`, or `railpack` |
+| **Dockerfile path** | Relative path to the Dockerfile (default: `Dockerfile`) |
+| **Docker context path** | Build context directory, useful for monorepos |
+| **Docker build stage** | Target stage for multi-stage Dockerfile builds |
+| **Publish directory** | Output directory served by the static build type |
+| **Build path** | Subdirectory within the repo to use as the build root |
+| **Build args** | Docker `--build-arg` values passed at image build time |
+| **Clean cache** | Forces a clean build by ignoring the layer cache |
+
+<Note>
+  For Nixpacks builds you can additionally override the detected **install command**, **build command**, and **start command** without modifying the repository.
+</Note>
+
+## Environment Variables
+
+Open the **Environment** tab on any application to manage runtime environment variables. Variables are stored securely and injected into the container at runtime.
+
+```bash
+# Example environment variables
+DATABASE_URL=postgres://user:pass@db:5432/mydb
+NODE_ENV=production
+PORT=3000
+SECRET_KEY=supersecret
+```
+
+<Note>
+  You can also set **Preview Environment** variables separately — these are injected only into preview deployment containers, letting you point preview builds at a staging database while production uses a different connection string.
+</Note>
+
+## Deployment Options
+
+<Tabs>
+  <Tab title="Auto Deploy (Webhooks)">
+    When **Auto Deploy** is enabled (the default for Git-backed sources), Dokploy registers a webhook with your Git provider. Every push to the tracked branch triggers a new deployment automatically.
+
+    The `triggerType` field controls whether deploys fire on `push` events or `tag` events.
+  </Tab>
+  <Tab title="Manual Deploy">
+    Click **Deploy** at any time from the application detail page to trigger a deployment on demand — useful for Docker Image sources or when you want to re-deploy the current state without a code push.
+  </Tab>
+  <Tab title="Redeploy">
+    The **Redeploy** action re-runs the exact same build (same image, same configuration) without cloning the repository again. Use this to restart a crashed container or to apply updated environment variables.
+  </Tab>
+</Tabs>
+
+## Preview Deployments
+
+Preview deployments create a temporary, isolated environment for each open pull request. When a PR is opened against your tracked branch, Dokploy builds and deploys it to its own subdomain so you can review changes before merging.
+
+- Enable preview deployments on the **General** tab with the **Preview Deployments** toggle.
+- Configure a **Preview Wildcard** domain (e.g. `*.preview.example.com`) and a **Preview Port**.
+- Set a **Preview Limit** to cap the number of concurrent preview environments.
+- Preview environments inherit the application's environment variables but can be overridden via **Preview Env** variables.
+- You can require **Collaborator Permissions** before a preview deployment is triggered, preventing untrusted forks from abusing compute.
+
+<Note>
+  Preview deployments are tied to pull request lifecycle events. They are automatically cleaned up when a PR is closed or merged.
+</Note>
+
+## Rollbacks
+
+Dokploy stores rollback snapshots alongside each successful deployment. When **Rollback** is active, every successful deploy saves the full application context (image, mounts, ports, configuration) so you can revert instantly.
+
+To roll back:
+1. Open the application and navigate to the **Deployments** tab.
+2. Find the deployment you want to restore.
+3. Click the **Rollback** button next to that entry.
+
+Dokploy replaces the running container with the saved image and configuration without rebuilding.
+
+## Scaling
+
+Scale horizontally by increasing the **Replicas** count. Docker Swarm mode distributes the replicas across available nodes.
+
+Resource limits can also be set per application:
+
+| Field | Description |
+|---|---|
+| **Replicas** | Number of container instances to run (default: 1) |
+| **Memory Reservation** | Soft memory limit (e.g. `256m`) |
+| **Memory Limit** | Hard memory limit — container is OOM-killed if exceeded |
+| **CPU Reservation** | Guaranteed CPU share (e.g. `0.25`) |
+| **CPU Limit** | Maximum CPU share (e.g. `1.0`) |
+
+## Port Configuration
+
+By default Dokploy routes HTTP traffic through Traefik using the domain configuration. If your application also needs to bind a specific port, open the **Ports** tab to expose container ports:
+
+- **Published Port** — the host port that maps to the container.
+- **Target Port** — the port your application listens on inside the container.
+- **Protocol** — `tcp` or `udp`.
+
+<Warning>
+  Exposing ports directly on the host bypasses Traefik and opens the port to the network. Only expose ports you intend to be publicly accessible, and always protect sensitive ports with firewall rules.
+</Warning>

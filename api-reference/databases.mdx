@@ -1,0 +1,298 @@
+---
+title: "Databases"
+sidebarTitle: "Databases"
+description: "Provision and manage PostgreSQL, MySQL, MariaDB, MongoDB, Redis, and libSQL databases with full lifecycle control via the Databases API."
+---
+
+Dokploy supports six managed database types — PostgreSQL, MySQL, MariaDB, MongoDB, Redis, and libSQL. Each database follows the same lifecycle pattern: create, configure, deploy, start/stop, and remove. Databases can expose an external port for direct access and accept environment-variable overrides. All database endpoints follow the pattern `/<type>.<action>`.
+
+## Endpoint Summary
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/postgres.create` | Create a PostgreSQL database |
+| GET | `/postgres.one` | Fetch a PostgreSQL database |
+| POST | `/postgres.start` | Start the database container |
+| POST | `/postgres.stop` | Stop the database container |
+| POST | `/postgres.deploy` | Deploy (provision) the database |
+| POST | `/postgres.remove` | Delete the database |
+| POST | `/postgres.saveEnvironment` | Set environment variables |
+| POST | `/postgres.saveExternalPort` | Expose an external port |
+| POST | `/postgres.update` | Update database configuration |
+| POST | `/postgres.rebuild` | Rebuild the database container |
+| POST | `/postgres.move` | Move to another environment |
+| POST | `/mysql.create` | Create a MySQL database |
+| GET | `/mysql.one` | Fetch a MySQL database |
+| POST | `/mysql.start` | Start the database container |
+| POST | `/mysql.stop` | Stop the database container |
+| POST | `/mysql.deploy` | Deploy the database |
+| POST | `/mysql.remove` | Delete the database |
+| POST | `/mysql.saveEnvironment` | Set environment variables |
+| POST | `/mysql.saveExternalPort` | Expose an external port |
+| POST | `/mysql.update` | Update database configuration |
+| POST | `/mysql.rebuild` | Rebuild the container |
+| POST | `/mysql.move` | Move to another environment |
+| POST | `/mariadb.create` | Create a MariaDB database |
+| GET | `/mariadb.one` | Fetch a MariaDB database |
+| POST | `/mariadb.deploy` | Deploy the database |
+| POST | `/mariadb.start` | Start the container |
+| POST | `/mariadb.stop` | Stop the container |
+| POST | `/mariadb.remove` | Delete the database |
+| POST | `/mariadb.saveEnvironment` | Set environment variables |
+| POST | `/mariadb.saveExternalPort` | Expose an external port |
+| POST | `/mariadb.update` | Update configuration |
+| POST | `/mariadb.rebuild` | Rebuild the container |
+| POST | `/mariadb.move` | Move to another environment |
+| POST | `/mongo.create` | Create a MongoDB database |
+| GET | `/mongo.one` | Fetch a MongoDB database |
+| POST | `/mongo.deploy` | Deploy the database |
+| POST | `/mongo.start` | Start the container |
+| POST | `/mongo.stop` | Stop the container |
+| POST | `/mongo.remove` | Delete the database |
+| POST | `/mongo.saveEnvironment` | Set environment variables |
+| POST | `/mongo.saveExternalPort` | Expose an external port |
+| POST | `/mongo.update` | Update configuration |
+| POST | `/mongo.rebuild` | Rebuild the container |
+| POST | `/mongo.move` | Move to another environment |
+| POST | `/redis.create` | Create a Redis instance |
+| GET | `/redis.one` | Fetch a Redis instance |
+| POST | `/redis.deploy` | Deploy the instance |
+| POST | `/redis.start` | Start the container |
+| POST | `/redis.stop` | Stop the container |
+| POST | `/redis.remove` | Delete the instance |
+| POST | `/redis.saveEnvironment` | Set environment variables |
+| POST | `/redis.saveExternalPort` | Expose an external port |
+| POST | `/redis.update` | Update configuration |
+| POST | `/redis.rebuild` | Rebuild the container |
+| POST | `/redis.move` | Move to another environment |
+
+---
+
+## Key Endpoints
+
+### Create a Database
+
+All database types share the same creation pattern. Supply a `name`, the target `environmentId`, and optionally a `serverId`.
+
+<Tabs>
+  <Tab title="PostgreSQL">
+    <ParamField body="name" type="string" required>
+      Display name for the database.
+    </ParamField>
+    <ParamField body="environmentId" type="string" required>
+      Target environment ID.
+    </ParamField>
+    <ParamField body="databasePassword" type="string">
+      Initial superuser password. Auto-generated if omitted.
+    </ParamField>
+    <ParamField body="databaseName" type="string">
+      Initial database name (default: `postgres`).
+    </ParamField>
+    <ParamField body="databaseUser" type="string">
+      Initial superuser username (default: `postgres`).
+    </ParamField>
+    <ParamField body="dockerImage" type="string">
+      Docker image to use (e.g., `postgres:16`).
+    </ParamField>
+
+    ```bash
+    curl -X POST 'https://your-instance.com/api/postgres.create' \
+      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'Content-Type: application/json' \
+      -d '{
+        "name": "my-postgres",
+        "environmentId": "env_abc123",
+        "databasePassword": "s3cur3p4ss",
+        "databaseName": "appdb",
+        "dockerImage": "postgres:16"
+      }'
+    ```
+  </Tab>
+  <Tab title="MySQL">
+    <ParamField body="name" type="string" required>
+      Display name for the database.
+    </ParamField>
+    <ParamField body="environmentId" type="string" required>
+      Target environment ID.
+    </ParamField>
+    <ParamField body="databasePassword" type="string">
+      MySQL root password.
+    </ParamField>
+    <ParamField body="databaseRootPassword" type="string">
+      Root account password.
+    </ParamField>
+    <ParamField body="dockerImage" type="string">
+      Docker image (e.g., `mysql:8.0`).
+    </ParamField>
+
+    ```bash
+    curl -X POST 'https://your-instance.com/api/mysql.create' \
+      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'Content-Type: application/json' \
+      -d '{
+        "name": "my-mysql",
+        "environmentId": "env_abc123",
+        "databasePassword": "s3cur3p4ss",
+        "databaseRootPassword": "r00tp4ss"
+      }'
+    ```
+  </Tab>
+  <Tab title="MongoDB">
+    <ParamField body="name" type="string" required>
+      Display name.
+    </ParamField>
+    <ParamField body="environmentId" type="string" required>
+      Target environment ID.
+    </ParamField>
+    <ParamField body="databasePassword" type="string">
+      MongoDB root password.
+    </ParamField>
+    <ParamField body="dockerImage" type="string">
+      Docker image (e.g., `mongo:7`).
+    </ParamField>
+
+    ```bash
+    curl -X POST 'https://your-instance.com/api/mongo.create' \
+      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'Content-Type: application/json' \
+      -d '{
+        "name": "my-mongo",
+        "environmentId": "env_abc123",
+        "databasePassword": "mongop4ss"
+      }'
+    ```
+  </Tab>
+  <Tab title="Redis">
+    <ParamField body="name" type="string" required>
+      Display name.
+    </ParamField>
+    <ParamField body="environmentId" type="string" required>
+      Target environment ID.
+    </ParamField>
+    <ParamField body="databasePassword" type="string">
+      Redis authentication password.
+    </ParamField>
+    <ParamField body="dockerImage" type="string">
+      Docker image (e.g., `redis:7-alpine`).
+    </ParamField>
+
+    ```bash
+    curl -X POST 'https://your-instance.com/api/redis.create' \
+      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'Content-Type: application/json' \
+      -d '{
+        "name": "my-redis",
+        "environmentId": "env_abc123",
+        "databasePassword": "redisp4ss"
+      }'
+    ```
+  </Tab>
+  <Tab title="MariaDB">
+    ```bash
+    curl -X POST 'https://your-instance.com/api/mariadb.create' \
+      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'Content-Type: application/json' \
+      -d '{
+        "name": "my-mariadb",
+        "environmentId": "env_abc123",
+        "databasePassword": "mariap4ss",
+        "databaseRootPassword": "r00tp4ss"
+      }'
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+### Deploy a Database
+
+After creation, call the deploy endpoint to start the container.
+
+<ParamField body="postgresId / mysqlId / mongoId / redisId / mariadbId" type="string" required>
+  ID of the database resource to deploy (field name varies by type).
+</ParamField>
+
+<Tabs>
+  <Tab title="PostgreSQL">
+    ```bash
+    curl -X POST 'https://your-instance.com/api/postgres.deploy' \
+      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'Content-Type: application/json' \
+      -d '{ "postgresId": "pg_abc123" }'
+    ```
+  </Tab>
+  <Tab title="MySQL">
+    ```bash
+    curl -X POST 'https://your-instance.com/api/mysql.deploy' \
+      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'Content-Type: application/json' \
+      -d '{ "mysqlId": "mysql_abc123" }'
+    ```
+  </Tab>
+  <Tab title="MongoDB">
+    ```bash
+    curl -X POST 'https://your-instance.com/api/mongo.deploy' \
+      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'Content-Type: application/json' \
+      -d '{ "mongoId": "mongo_abc123" }'
+    ```
+  </Tab>
+  <Tab title="Redis">
+    ```bash
+    curl -X POST 'https://your-instance.com/api/redis.deploy' \
+      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'Content-Type: application/json' \
+      -d '{ "redisId": "redis_abc123" }'
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+### Save External Port
+
+Expose a database port on the host so external tools (e.g., database clients) can connect directly.
+
+<Tabs>
+  <Tab title="PostgreSQL">
+    <ParamField body="postgresId" type="string" required>
+      ID of the PostgreSQL database.
+    </ParamField>
+    <ParamField body="externalPort" type="number | null" required>
+      Host port to expose (e.g., `5433`). Pass `null` to remove the external port.
+    </ParamField>
+
+    ```bash
+    curl -X POST 'https://your-instance.com/api/postgres.saveExternalPort' \
+      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'Content-Type: application/json' \
+      -d '{
+        "postgresId": "pg_abc123",
+        "externalPort": 5433
+      }'
+    ```
+  </Tab>
+  <Tab title="MySQL">
+    ```bash
+    curl -X POST 'https://your-instance.com/api/mysql.saveExternalPort' \
+      -H 'Authorization: Bearer YOUR_API_KEY' \
+      -H 'Content-Type: application/json' \
+      -d '{
+        "mysqlId": "mysql_abc123",
+        "externalPort": 3307
+      }'
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Notes
+
+<Warning>
+  Removing a database (`/postgres.remove`, `/mysql.remove`, etc.) permanently deletes the container and its data volume. Always take a backup first.
+</Warning>
+
+<Tip>
+  Use `saveExternalPort` only when you need external tool access (e.g., a GUI client). For application-to-database communication within Dokploy, use the internal Docker network hostname.
+</Tip>

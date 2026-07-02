@@ -1,20 +1,80 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "Dokploy: Open Source PaaS for Self-Hosted Deployments"
+sidebarTitle: "Home"
+description: "Dokploy is a free, self-hostable PaaS that deploys apps and databases on your own VPS — an open source alternative to Vercel, Netlify, and Heroku."
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+Dokploy is a free, self-hostable Platform as a Service that simplifies deploying and managing applications and databases on your own infrastructure. Run it on any VPS and get the developer experience of Vercel or Heroku — without the vendor lock-in or per-seat pricing.
 
-<Tip>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Tip>
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Deploy your first application in minutes with the one-line install script.
+  </Card>
+  <Card title="Self-Hosting" icon="server" href="/self-hosting">
+    Requirements, supported OS, and production configuration for your VPS.
+  </Card>
+  <Card title="Applications" icon="code" href="/features/applications">
+    Deploy Node.js, PHP, Python, Go, Ruby, and more from Git or Docker.
+  </Card>
+  <Card title="Databases" icon="database" href="/features/databases">
+    Spin up PostgreSQL, MySQL, MongoDB, Redis, MariaDB, and libsql instantly.
+  </Card>
+  <Card title="Docker Compose" icon="docker" href="/features/docker-compose">
+    Native Docker Compose support for complex multi-container applications.
+  </Card>
+  <Card title="API Reference" icon="rectangle-terminal" href="/api-reference/overview">
+    Manage every resource programmatically with the full REST API.
+  </Card>
+</CardGroup>
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+## What is Dokploy?
+
+Dokploy turns your VPS into a fully-featured deployment platform. Install it once with a single `curl` command, then use the web dashboard or REST API to:
+
+- **Deploy applications** from GitHub, GitLab, Bitbucket, Gitea, or Docker images
+- **Manage databases** with built-in support for six database engines
+- **Run Docker Compose** stacks natively without extra tooling
+- **Automate backups** to S3-compatible storage on a schedule
+- **Scale horizontally** across multiple servers using Docker Swarm
+- **Monitor resources** with real-time CPU, memory, storage, and network metrics
+
+<Steps>
+  <Step title="Install Dokploy on your VPS">
+    Run the one-line install script on any Ubuntu/Debian/Fedora server. Dokploy will configure Docker, Traefik, and all required services automatically.
+    ```bash
+    curl -sSL https://dokploy.com/install.sh | bash
+    ```
+  </Step>
+  <Step title="Open the dashboard">
+    After installation, navigate to `http://your-server-ip:3000` to complete the setup wizard and create your admin account.
+  </Step>
+  <Step title="Create a project and deploy">
+    Create a project, add an application or database, connect your Git provider, and click **Deploy**. Dokploy builds your code and routes traffic via Traefik automatically.
+  </Step>
+  <Step title="Configure your domain and SSL">
+    Add a custom domain in the **Domains** tab. Dokploy provisions a Let's Encrypt certificate and updates Traefik routing with zero downtime.
+  </Step>
+</Steps>
+
+## Key Features
+
+<CardGroup cols={3}>
+  <Card title="Multi-Server" icon="network-wired" href="/infrastructure/multi-server">
+    Deploy to remote servers and manage your entire fleet from one dashboard.
+  </Card>
+  <Card title="Traefik Integration" icon="route" href="/infrastructure/traefik">
+    Automatic SSL, routing, and load balancing powered by Traefik.
+  </Card>
+  <Card title="Monitoring" icon="chart-line" href="/infrastructure/monitoring">
+    Real-time metrics for every container, service, and server.
+  </Card>
+  <Card title="Git Providers" icon="github" href="/integrations/git-providers">
+    Connect GitHub, GitLab, Bitbucket, or Gitea for automatic deployments.
+  </Card>
+  <Card title="Notifications" icon="bell" href="/integrations/notifications">
+    Get alerts via Slack, Discord, Telegram, Email, and more.
+  </Card>
+  <Card title="Templates" icon="layer-group" href="/integrations/templates">
+    One-click deployment of popular open-source apps.
+  </Card>
+</CardGroup>

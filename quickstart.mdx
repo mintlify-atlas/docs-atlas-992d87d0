@@ -1,47 +1,137 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with Dokploy in Minutes"
+sidebarTitle: "Quickstart"
+description: "Install Dokploy on your VPS, deploy your first application, and go live with a custom domain and SSL certificate in under 10 minutes."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
+This guide walks you through installing Dokploy on a fresh VPS, creating your first project, deploying an application from a Git repository or Docker image, and pointing a custom domain at it — all in under ten minutes. By the end you will have a fully functional private PaaS running on your own infrastructure.
 
 ## Prerequisites
 
-Before you begin, you must have:
+Before you begin, make sure you have:
 
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
+- A VPS or dedicated server running one of the supported operating systems:
+  - Ubuntu 20.04 or 22.04
+  - Debian 11 or 12
+  - Fedora 32+
+  - CentOS 8+
+- At least **2 GB RAM** and **30 GB** of free disk space
+- **Root access** (or a user with `sudo` privileges)
+- The following ports open and reachable from the internet:
 
-## Get started
+| Port | Purpose |
+|------|---------|
+| `80` | HTTP traffic (Traefik ingress) |
+| `443` | HTTPS traffic (Traefik ingress) |
+| `3000` | Dokploy dashboard |
+
+<Note>
+  The install script automatically installs Docker Engine if it is not already present. You do not need to install Docker manually before running it.
+</Note>
+
+## Installation
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Install Dokploy">
+    SSH into your server as root (or a sudo user) and run the one-line install script:
 
     ```bash
-    npm install your-package
+    curl -sSL https://dokploy.com/install.sh | bash
     ```
+
+    The script will:
+    1. Install **Docker Engine** (version 28.x) if not already present
+    2. Initialise a **Docker Swarm** cluster on the current node
+    3. Pull and start the Dokploy container stack (Dokploy app, PostgreSQL, Redis, Traefik)
+    4. Write default Traefik configuration to `/etc/dokploy/traefik/`
+    5. Print the dashboard URL when complete
+
+    Installation typically takes two to five minutes depending on your server's download speed.
+
+    <Tip>
+      Don't want to manage a server yourself? Skip this step and try [Dokploy Cloud](https://app.dokploy.com) — the fully managed option.
+    </Tip>
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
 
-    ```bash
-    your-cli init
+  <Step title="Access the Dashboard">
+    Once the script finishes, open your browser and navigate to:
+
     ```
+    http://your-server-ip:3000
+    ```
+
+    Replace `your-server-ip` with the public IP address of your VPS.
+
+    You will be greeted by the **Setup Wizard**, which prompts you to create the initial administrator account. Enter a username, email address, and a strong password, then click **Create Account**.
+
+    <Note>
+      The dashboard is served over plain HTTP on port 3000 by default. After completing setup you can configure a domain and SSL certificate for the dashboard itself — see [Self-Hosting](/self-hosting) for details.
+    </Note>
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
 
-    ```bash
-    your-cli start
-    ```
+  <Step title="Create a Project">
+    Projects are the top-level organisational unit in Dokploy. Each project can contain multiple applications, databases, and Compose stacks.
+
+    1. From the dashboard home screen, click **New Project**.
+    2. Enter a **Project Name** (e.g., `my-app`).
+    3. Optionally add a description.
+    4. Click **Create**.
+
+    Your new project will appear in the project list, ready for services to be added.
+  </Step>
+
+  <Step title="Deploy an Application">
+    Inside your project, click **Add Service** and then **Application** to open the application creation form.
+
+    **Option A — Deploy from a Git repository:**
+
+    1. Choose a Git provider (GitHub, GitLab, Bitbucket, or Gitea).
+    2. Authorise Dokploy to access your account (a one-time OAuth flow).
+    3. Select the repository and branch you want to deploy.
+    4. Choose a build method: **Nixpacks** (auto-detected), **Railpack**, **Buildpacks**, or **Dockerfile**.
+    5. Click **Deploy**.
+
+    **Option B — Deploy a Docker image:**
+
+    1. Select **Docker Image** as the source.
+    2. Enter the image name and tag (e.g., `nginx:alpine`).
+    3. Click **Deploy**.
+
+    Dokploy will pull or build the image, create a Docker service in the Swarm, and stream the build logs in real time. A green status badge indicates a successful deployment.
+  </Step>
+
+  <Step title="Add a Custom Domain">
+    Once your application is running, navigate to its **Domains** tab.
+
+    1. Click **Add Domain**.
+    2. Enter your domain name (e.g., `app.example.com`).
+    3. Point your domain's DNS **A record** to your server's IP address at your DNS provider.
+    4. Select **Let's Encrypt** as the certificate type for automatic free SSL.
+    5. Click **Save**.
+
+    Traefik will automatically issue and renew the TLS certificate via ACME. Within a minute or two your application will be reachable at `https://app.example.com` with a valid certificate.
+
+    <Note>
+      DNS propagation can take anywhere from a few seconds to 48 hours depending on your DNS provider and TTL settings. Let's Encrypt certificate issuance will succeed as soon as the DNS record resolves correctly.
+    </Note>
   </Step>
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## What's Next
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Tip>
+Now that Dokploy is running and you've deployed your first application, explore what else the platform can do:
+
+<CardGroup cols={2}>
+  <Card title="Applications" icon="rocket" href="/features/applications">
+    Learn about build methods, environment variables, rolling deployments, rollbacks, and preview deployments.
+  </Card>
+  <Card title="Databases" icon="database" href="/features/databases">
+    Provision MySQL, PostgreSQL, MongoDB, MariaDB, libsql, or Redis instances and connect them to your applications.
+  </Card>
+  <Card title="Git Providers" icon="code-branch" href="/integrations/git-providers">
+    Connect GitHub, GitLab, Bitbucket, or a self-hosted Gitea instance to enable automatic deployments on push.
+  </Card>
+  <Card title="API Reference" icon="code" href="/api-reference/overview">
+    Manage projects, applications, and databases programmatically via the Dokploy REST API or CLI.
+  </Card>
+</CardGroup>

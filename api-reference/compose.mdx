@@ -1,0 +1,191 @@
+---
+title: "Compose"
+sidebarTitle: "Compose"
+description: "Deploy and manage multi-container Docker Compose stacks on Dokploy, including templates, isolated deployments, and service introspection."
+---
+
+The Compose API lets you manage Docker Compose stacks as first-class services within Dokploy. Stacks can be sourced from Git repositories, deployed from built-in templates, or imported from existing Compose files. Each stack supports the same lifecycle operations as applications — deploy, redeploy, stop, start — plus Compose-specific features like service listing and isolated deployment modes.
+
+## Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/compose.create` | Create a new Compose stack |
+| GET | `/compose.one` | Fetch a single Compose stack by ID |
+| POST | `/compose.update` | Update Compose stack configuration |
+| POST | `/compose.delete` | Delete a Compose stack |
+| POST | `/compose.deploy` | Deploy the Compose stack |
+| POST | `/compose.redeploy` | Redeploy the Compose stack |
+| POST | `/compose.stop` | Stop all services in the stack |
+| POST | `/compose.start` | Start all services in the stack |
+| GET | `/compose.loadServices` | List services defined in the Compose file |
+| GET | `/compose.templates` | List available Compose templates |
+| POST | `/compose.deployTemplate` | Deploy a stack from a template |
+| GET | `/compose.getConvertedCompose` | Get the resolved Compose file content |
+| POST | `/compose.isolatedDeployment` | Deploy a single service in isolation |
+| POST | `/compose.move` | Move the stack to another environment |
+| POST | `/compose.refreshToken` | Regenerate the webhook token |
+| POST | `/compose.cancelDeployment` | Cancel a running or queued deployment |
+| POST | `/compose.import` | Import a Compose stack from a file |
+| GET | `/compose.search` | Search Compose stacks |
+
+---
+
+## Key Endpoints
+
+### `POST /compose.create`
+
+Create a new Docker Compose stack in a project environment.
+
+<ParamField body="name" type="string" required>
+  Display name of the Compose stack.
+</ParamField>
+
+<ParamField body="environmentId" type="string" required>
+  Target environment ID within a project.
+</ParamField>
+
+<ParamField body="appName" type="string">
+  Internal stack name used by Docker. Auto-generated if omitted.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional description.
+</ParamField>
+
+<ParamField body="serverId" type="string">
+  Target server ID. Required in cloud mode.
+</ParamField>
+
+<ResponseField name="composeId" type="string">
+  Unique ID of the created Compose stack.
+</ResponseField>
+
+<ResponseField name="appName" type="string">
+  Internal Docker stack name.
+</ResponseField>
+
+<ResponseField name="composeStatus" type="string">
+  Initial status: `idle`, `running`, `done`, or `error`.
+</ResponseField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/compose.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "my-stack",
+    "environmentId": "env_abc123"
+  }'
+```
+
+---
+
+### `POST /compose.deploy`
+
+Trigger a full deployment of the Compose stack, pulling images and applying the Compose file.
+
+<ParamField body="composeId" type="string" required>
+  ID of the Compose stack to deploy.
+</ParamField>
+
+<ParamField body="title" type="string">
+  Optional label shown in deployment history.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional deployment notes.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/compose.deploy' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "composeId": "cmp_xyz789",
+    "title": "Deploy v2.0"
+  }'
+```
+
+---
+
+### `POST /compose.deployTemplate`
+
+Create and deploy a new Compose stack directly from a built-in template. This is the fastest way to spin up popular stacks like WordPress, Nextcloud, or Plausible.
+
+<ParamField body="id" type="string" required>
+  Template identifier (use `/compose.templates` to list available IDs).
+</ParamField>
+
+<ParamField body="environmentId" type="string" required>
+  Target environment ID.
+</ParamField>
+
+<ParamField body="serverId" type="string">
+  Target server ID. Required in cloud mode.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/compose.deployTemplate' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "id": "wordpress",
+    "environmentId": "env_abc123"
+  }'
+```
+
+---
+
+### `GET /compose.loadServices`
+
+List all service names defined in the stack's Compose file. Useful for populating domain or monitoring configuration.
+
+<ParamField query="composeId" type="string" required>
+  ID of the Compose stack.
+</ParamField>
+
+<ParamField query="type" type="string">
+  Compose mode — `docker-compose` (default) or `stack`.
+</ParamField>
+
+```bash
+curl -G 'https://your-instance.com/api/compose.loadServices' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  --data-urlencode 'composeId=cmp_xyz789'
+```
+
+---
+
+### `POST /compose.redeploy`
+
+Re-run the last deployment of the Compose stack without re-cloning the source.
+
+<ParamField body="composeId" type="string" required>
+  ID of the Compose stack.
+</ParamField>
+
+<ParamField body="title" type="string">
+  Optional label for the redeployment entry.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/compose.redeploy' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "composeId": "cmp_xyz789"
+  }'
+```
+
+---
+
+## Notes
+
+<Note>
+  Use `/compose.templates` to browse all built-in templates before deploying with `deployTemplate`. Templates are fetched from the Dokploy GitHub repository and may vary by version.
+</Note>
+
+<Tip>
+  The `isolatedDeployment` endpoint deploys a single named service within the stack without affecting the rest — ideal for zero-downtime partial updates.
+</Tip>

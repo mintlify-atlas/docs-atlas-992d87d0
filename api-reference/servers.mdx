@@ -1,0 +1,209 @@
+---
+title: "Servers"
+sidebarTitle: "Servers"
+description: "Register, configure, and monitor remote servers and SSH keys, and manage Docker Swarm cluster nodes via the Dokploy Servers API."
+---
+
+The Servers API allows you to register remote Linux servers, validate SSH connectivity, install Dokploy dependencies (setup), and monitor resource metrics. SSH key management is built in — you can generate, store, and rotate keys that Dokploy uses to connect to remote machines. For cluster deployments, the API also exposes Swarm node management: add workers, promote managers, and drain or remove nodes.
+
+## Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/server.create` | Register a new remote server |
+| GET | `/server.one` | Fetch a server by ID |
+| GET | `/server.all` | List all registered servers |
+| GET | `/server.count` | Count total registered servers |
+| POST | `/server.setup` | Install Dokploy agent on a server |
+| POST | `/server.validate` | Test SSH connectivity to a server |
+| POST | `/server.security` | Configure security settings |
+| POST | `/server.setupMonitoring` | Install monitoring agent on the server |
+| POST | `/server.remove` | Remove a registered server |
+| POST | `/server.update` | Update server configuration |
+| GET | `/server.publicIp` | Get the server's public IP address |
+| GET | `/server.getServerTime` | Get the current time on the server |
+| GET | `/server.getServerMetrics` | Fetch CPU, memory, and disk metrics |
+| GET | `/server.buildServers` | List servers available for builds |
+| GET | `/server.withSSHKey` | List servers associated with an SSH key |
+| GET | `/server.getDefaultCommand` | Get the setup command for bootstrapping |
+| POST | `/sshKey.create` | Create an SSH key record |
+| POST | `/sshKey.remove` | Delete an SSH key |
+| GET | `/sshKey.one` | Fetch an SSH key by ID |
+| GET | `/sshKey.all` | List all SSH keys |
+| POST | `/sshKey.generate` | Generate a new SSH key pair |
+| POST | `/sshKey.update` | Update an SSH key |
+| GET | `/cluster.getNodes` | List all Swarm cluster nodes |
+| POST | `/cluster.addWorker` | Join a server as a Swarm worker |
+| POST | `/cluster.addManager` | Promote a server to Swarm manager |
+| POST | `/cluster.removeWorker` | Drain and remove a worker from the cluster |
+
+---
+
+## Key Endpoints
+
+### `POST /server.create`
+
+Register a new remote server so Dokploy can deploy workloads on it.
+
+<ParamField body="name" type="string" required>
+  Display name for the server.
+</ParamField>
+
+<ParamField body="ipAddress" type="string" required>
+  IPv4 or IPv6 address of the remote server.
+</ParamField>
+
+<ParamField body="port" type="number" required>
+  SSH port (default: `22`).
+</ParamField>
+
+<ParamField body="username" type="string" required>
+  SSH username (e.g., `root` or `ubuntu`).
+</ParamField>
+
+<ParamField body="sshKeyId" type="string" required>
+  ID of the SSH key to use for authentication.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional description.
+</ParamField>
+
+<ResponseField name="serverId" type="string">
+  Unique ID of the registered server.
+</ResponseField>
+
+<ResponseField name="serverStatus" type="string">
+  Initial status: `idle`, `active`, or `error`.
+</ResponseField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/server.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "prod-server-1",
+    "ipAddress": "203.0.113.10",
+    "port": 22,
+    "username": "root",
+    "sshKeyId": "key_abc123"
+  }'
+```
+
+---
+
+### `POST /server.setup`
+
+Install the Dokploy agent and required Docker dependencies on a registered server. This must be run once before the server can host workloads.
+
+<ParamField body="serverId" type="string" required>
+  ID of the server to set up.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/server.setup' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "serverId": "srv_xyz789"
+  }'
+```
+
+---
+
+### `POST /server.validate`
+
+Test the SSH connection and confirm the server is reachable before deploying workloads.
+
+<ParamField body="serverId" type="string" required>
+  ID of the server to validate.
+</ParamField>
+
+<ResponseField name="success" type="boolean">
+  Whether the SSH connection succeeded.
+</ResponseField>
+
+<ResponseField name="message" type="string">
+  Descriptive result message.
+</ResponseField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/server.validate' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "serverId": "srv_xyz789"
+  }'
+```
+
+---
+
+### `POST /sshKey.generate`
+
+Generate a new RSA or Ed25519 key pair and store it in Dokploy. Returns the public key to add to your server's `authorized_keys`.
+
+<ParamField body="name" type="string" required>
+  Display name for the key.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional description.
+</ParamField>
+
+<ResponseField name="sshKeyId" type="string">
+  Unique ID of the generated key.
+</ResponseField>
+
+<ResponseField name="publicKey" type="string">
+  The public key string to add to your remote server.
+</ResponseField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/sshKey.generate' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "prod-deploy-key",
+    "description": "Key for production servers"
+  }'
+```
+
+---
+
+### `GET /server.getServerMetrics`
+
+Retrieve real-time CPU, memory, and disk utilization for a server.
+
+<ParamField query="serverId" type="string" required>
+  ID of the server to query.
+</ParamField>
+
+<ResponseField name="cpu" type="object">
+  CPU utilization data including usage percentage.
+</ResponseField>
+
+<ResponseField name="memory" type="object">
+  Memory usage including total, used, and free values.
+</ResponseField>
+
+<ResponseField name="disk" type="object">
+  Disk usage including total, used, and available values.
+</ResponseField>
+
+```bash
+curl -G 'https://your-instance.com/api/server.getServerMetrics' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  --data-urlencode 'serverId=srv_xyz789'
+```
+
+---
+
+## Notes
+
+<Note>
+  Run `server.setup` after `server.create` to install Docker and the Dokploy agent. Without setup, deployments to that server will fail.
+</Note>
+
+<Tip>
+  Use `sshKey.generate` to let Dokploy manage key generation — then copy the returned public key to your server's `~/.ssh/authorized_keys` file.
+</Tip>

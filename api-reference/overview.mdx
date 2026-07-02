@@ -1,0 +1,151 @@
+---
+title: "Dokploy REST API Reference"
+sidebarTitle: "Overview"
+description: "Dokploy exposes a tRPC-based REST API with 450+ endpoints covering applications, databases, servers, deployments, and every other resource in the platform."
+---
+
+Dokploy's API is built with [tRPC](https://trpc.io/) and exposed as a fully documented REST API. Every resource in the platform — from applications and databases to servers and notifications — is accessible programmatically, enabling you to integrate Dokploy into CI/CD pipelines, internal tooling, or any automation workflow.
+
+## Base URL
+
+All API endpoints share a single base URL rooted at your Dokploy instance:
+
+```
+https://your-dokploy-instance.com/api
+```
+
+Replace `your-dokploy-instance.com` with the actual hostname or IP address of your self-hosted Dokploy server. For local development installs the base URL is typically `http://localhost:3000/api`.
+
+## API Structure
+
+Dokploy's API is generated from tRPC procedures and exposed over HTTP using the [trpc-openapi](https://github.com/jlalmes/trpc-openapi) adapter. There are two procedure types:
+
+- **Queries** map to `GET` requests. Parameters are passed as JSON-encoded query string values.
+- **Mutations** map to `POST` requests. Parameters are passed as a JSON body.
+
+Endpoints follow the pattern `/resource.procedureName`. For example:
+
+| Procedure | HTTP Method | Endpoint |
+|---|---|---|
+| `project.all` | `GET` | `/api/project.all` |
+| `application.deploy` | `POST` | `/api/application.deploy` |
+| `user.createApiKey` | `POST` | `/api/user.createApiKey` |
+
+## Available Resource Groups
+
+<CardGroup cols={3}>
+  <Card title="Applications" icon="rocket" href="/api-reference/applications">
+    Create, configure, build, and deploy containerised applications.
+  </Card>
+  <Card title="Compose" icon="layer-group" href="/api-reference/compose">
+    Manage Docker Compose stacks and their lifecycle.
+  </Card>
+  <Card title="Deployments" icon="arrows-rotate" href="/api-reference/deployments">
+    Trigger deployments, inspect logs, and manage deployment history.
+  </Card>
+  <Card title="Databases" icon="database" href="/api-reference/databases">
+    Provision and manage Postgres, MySQL, MariaDB, MongoDB, and Redis instances.
+  </Card>
+  <Card title="Backups" icon="clock-rotate-left" href="/api-reference/backups">
+    Configure automated database backups and backup destinations.
+  </Card>
+  <Card title="Servers" icon="server" href="/api-reference/servers">
+    Register and manage remote Docker servers in your cluster.
+  </Card>
+  <Card title="Domains" icon="globe" href="/api-reference/domains">
+    Attach custom domains and configure TLS certificates.
+  </Card>
+  <Card title="Projects" icon="folder" href="/api-reference/projects">
+    Organise applications and services into projects.
+  </Card>
+  <Card title="Notifications" icon="bell" href="/api-reference/notifications">
+    Configure Slack, Discord, email, and webhook notification channels.
+  </Card>
+  <Card title="Git Providers" icon="code-branch" href="/api-reference/git-providers">
+    Connect GitHub, GitLab, Gitea, and Bitbucket accounts.
+  </Card>
+  <Card title="Settings" icon="gear" href="/api-reference/settings">
+    Manage instance-level configuration, SSL, and traefik settings.
+  </Card>
+</CardGroup>
+
+## Request Format
+
+**Queries (GET)** — pass input as a URL-encoded JSON string in the `input` query parameter:
+
+```bash
+# Query (GET)
+curl -X GET 'https://your-instance.com/api/project.all' \
+  -H 'x-api-key: YOUR_API_KEY'
+
+# Mutation (POST)
+curl -X POST 'https://your-instance.com/api/application.deploy' \
+  -H 'x-api-key: YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{"applicationId": "app_123"}'
+```
+
+<Tip>
+  The `x-api-key` header is the canonical way to authenticate all API requests. See the [Authentication](/api-reference/authentication) page for details on generating and managing API keys.
+</Tip>
+
+## Response Format
+
+All responses are JSON. Successful responses wrap the payload in a `result.data` envelope produced by the tRPC adapter:
+
+```json
+{
+  "result": {
+    "data": {
+      "applicationId": "app_123",
+      "name": "my-app",
+      "status": "running"
+    }
+  }
+}
+```
+
+Errors return a top-level `error` object with a human-readable `message` and a machine-readable `code`:
+
+```json
+{
+  "error": {
+    "message": "Application not found",
+    "code": "NOT_FOUND"
+  }
+}
+```
+
+Common error codes returned by the API:
+
+| Code | Meaning |
+|---|---|
+| `UNAUTHORIZED` | Missing or invalid API key / session |
+| `FORBIDDEN` | Authenticated but lacking the required role or permission |
+| `NOT_FOUND` | The requested resource does not exist |
+| `BAD_REQUEST` | Input validation failed (check `error.data.zodError` for field-level details) |
+| `INTERNAL_SERVER_ERROR` | Unexpected server-side failure |
+
+## OpenAPI Specification
+
+A full **OpenAPI 3.1** document is generated live from your instance and is available at:
+
+```
+GET /api/settings.getOpenApiDocument
+```
+
+You can also explore the API interactively in the built-in **Swagger UI** at:
+
+```
+https://your-instance.com/swagger
+```
+
+The OpenAPI spec can be imported directly into tools such as Postman, Insomnia, or any OpenAPI-compatible client generator.
+
+## Rate Limits
+
+Dokploy is fully self-hosted and does not enforce rate limits by default. Rate limiting behaviour depends entirely on your own infrastructure configuration (reverse proxy rules, firewall settings, etc.). If you need to protect your instance from abuse, consider adding rate limiting at the Traefik or Nginx layer in front of Dokploy.
+
+<Note>
+  Every API endpoint requires a valid API key or an active browser session. Unauthenticated requests return a `401 UNAUTHORIZED` error. See the [Authentication](/api-reference/authentication) page to learn how to generate and use API keys.
+</Note>

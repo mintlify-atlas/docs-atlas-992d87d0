@@ -1,0 +1,225 @@
+---
+title: "Domains"
+sidebarTitle: "Domains"
+description: "Map custom domains to services, manage TLS certificates, HTTP redirects, basic-auth security rules, and expose TCP/UDP ports via Traefik on Dokploy."
+---
+
+The Domains API provides full control over how your services are exposed to the internet. You can attach multiple domains to an application or Compose service, generate wildcard subdomains, manage Let's Encrypt and custom TLS certificates, set up HTTP-to-HTTPS redirects, protect routes with HTTP Basic Authentication, and open raw TCP or UDP ports. Traefik handles the underlying routing and certificate management.
+
+## Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/domain.create` | Add a domain to a service |
+| GET | `/domain.byApplicationId` | List domains for an application |
+| GET | `/domain.byComposeId` | List domains for a Compose stack |
+| POST | `/domain.generateDomain` | Auto-generate a subdomain |
+| GET | `/domain.canGenerateTraefikMeDomains` | Check if wildcard generation is available |
+| POST | `/domain.update` | Update a domain record |
+| GET | `/domain.one` | Fetch a domain by ID |
+| POST | `/domain.delete` | Delete a domain |
+| POST | `/domain.validateDomain` | Validate domain DNS propagation |
+| POST | `/certificates.create` | Upload a custom TLS certificate |
+| GET | `/certificates.one` | Fetch a certificate by ID |
+| POST | `/certificates.remove` | Delete a certificate |
+| GET | `/certificates.all` | List all certificates |
+| POST | `/redirects.create` | Create an HTTP redirect rule |
+| GET | `/redirects.one` | Fetch a redirect by ID |
+| POST | `/redirects.delete` | Delete a redirect rule |
+| POST | `/redirects.update` | Update a redirect rule |
+| POST | `/security.create` | Add a Basic Auth security rule |
+| GET | `/security.one` | Fetch a security rule by ID |
+| POST | `/security.delete` | Delete a security rule |
+| POST | `/security.update` | Update a security rule |
+| POST | `/port.create` | Expose a TCP/UDP port |
+| GET | `/port.one` | Fetch a port rule by ID |
+| POST | `/port.delete` | Delete a port rule |
+| POST | `/port.update` | Update a port rule |
+
+---
+
+## Key Endpoints
+
+### `POST /domain.create`
+
+Attach a custom domain to an application or Compose service. Traefik will start routing traffic for this domain immediately after creation.
+
+<ParamField body="host" type="string" required>
+  The fully qualified domain name (e.g., `app.example.com`).
+</ParamField>
+
+<ParamField body="applicationId" type="string">
+  ID of the application to attach the domain to. Use either this or `composeId`.
+</ParamField>
+
+<ParamField body="composeId" type="string">
+  ID of the Compose stack to attach the domain to.
+</ParamField>
+
+<ParamField body="path" type="string">
+  URL path prefix for path-based routing (default: `/`).
+</ParamField>
+
+<ParamField body="port" type="number">
+  Container port the domain should route to (default: `3000`).
+</ParamField>
+
+<ParamField body="https" type="boolean">
+  Enable HTTPS for this domain (default: `false`).
+</ParamField>
+
+<ParamField body="certificateType" type="string">
+  TLS certificate type: `none`, `letsencrypt`, or `custom`.
+</ParamField>
+
+<ParamField body="serviceName" type="string">
+  For Compose stacks, the specific service name to route to.
+</ParamField>
+
+<ResponseField name="domainId" type="string">
+  Unique ID of the created domain record.
+</ResponseField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/domain.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "host": "app.example.com",
+    "applicationId": "app_xyz789",
+    "port": 3000,
+    "https": true,
+    "certificateType": "letsencrypt"
+  }'
+```
+
+---
+
+### `POST /domain.generateDomain`
+
+Automatically generate a `traefik.me`-based wildcard subdomain for the service — no DNS configuration required.
+
+<ParamField body="applicationId" type="string">
+  ID of the application. Use this or `composeId`.
+</ParamField>
+
+<ParamField body="composeId" type="string">
+  ID of the Compose stack.
+</ParamField>
+
+<ResponseField name="domain" type="string">
+  The generated wildcard domain (e.g., `abc123.traefik.me`).
+</ResponseField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/domain.generateDomain' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "applicationId": "app_xyz789"
+  }'
+```
+
+---
+
+### `POST /certificates.create`
+
+Upload a custom TLS certificate and private key for use with domains.
+
+<ParamField body="name" type="string" required>
+  Display name for the certificate.
+</ParamField>
+
+<ParamField body="certificateData" type="string" required>
+  PEM-encoded certificate chain.
+</ParamField>
+
+<ParamField body="privateKey" type="string" required>
+  PEM-encoded private key.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/certificates.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "example.com wildcard",
+    "certificateData": "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----",
+    "privateKey": "-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
+  }'
+```
+
+---
+
+### `POST /security.create`
+
+Add HTTP Basic Authentication to a domain. All requests to the domain will prompt for credentials.
+
+<ParamField body="applicationId" type="string" required>
+  ID of the application to protect.
+</ParamField>
+
+<ParamField body="username" type="string" required>
+  Basic auth username.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  Basic auth password (stored as a hashed credential).
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/security.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "applicationId": "app_xyz789",
+    "username": "admin",
+    "password": "s3cur3p4ss"
+  }'
+```
+
+---
+
+### `POST /port.create`
+
+Expose a TCP or UDP port on the host to route traffic directly to a container port. Useful for non-HTTP protocols.
+
+<ParamField body="applicationId" type="string" required>
+  ID of the application.
+</ParamField>
+
+<ParamField body="publishedPort" type="number" required>
+  Host port to listen on.
+</ParamField>
+
+<ParamField body="targetPort" type="number" required>
+  Container port to forward to.
+</ParamField>
+
+<ParamField body="protocol" type="string" required>
+  Protocol: `tcp` or `udp`.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/port.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "applicationId": "app_xyz789",
+    "publishedPort": 8883,
+    "targetPort": 1883,
+    "protocol": "tcp"
+  }'
+```
+
+---
+
+## Notes
+
+<Tip>
+  Use `domain.generateDomain` for quick testing without DNS configuration. For production, point your DNS `A` record to the server IP, then create a domain with `certificateType: letsencrypt`.
+</Tip>
+
+<Note>
+  `domain.validateDomain` checks whether DNS has propagated to the server's IP before issuing a Let's Encrypt certificate, reducing failed cert issuance.
+</Note>

@@ -1,0 +1,209 @@
+---
+title: "Backups"
+sidebarTitle: "Backups"
+description: "Schedule, trigger, and manage automated database backups and volume snapshots with configurable destinations and retention in Dokploy."
+---
+
+The Backups API lets you create scheduled or on-demand backup jobs for all supported database types (PostgreSQL, MySQL, MariaDB, MongoDB) and Compose services. Backups are stored in a configured destination (S3-compatible bucket). Volume backups extend this to Docker named volumes, enabling point-in-time recovery of persistent data. You can also list stored backup files to audit retention.
+
+## Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/backup.create` | Create a new backup schedule |
+| GET | `/backup.one` | Fetch a backup schedule by ID |
+| POST | `/backup.update` | Update a backup schedule |
+| POST | `/backup.remove` | Delete a backup schedule |
+| POST | `/backup.manualBackupPostgres` | Trigger an immediate PostgreSQL backup |
+| POST | `/backup.manualBackupMySql` | Trigger an immediate MySQL backup |
+| POST | `/backup.manualBackupMariadb` | Trigger an immediate MariaDB backup |
+| POST | `/backup.manualBackupCompose` | Trigger an immediate Compose backup |
+| POST | `/backup.manualBackupMongo` | Trigger an immediate MongoDB backup |
+| POST | `/backup.manualBackupWebServer` | Trigger a web-server backup |
+| GET | `/backup.listBackupFiles` | List stored backup files in a destination |
+| GET | `/volumeBackups.list` | List volume backup schedules |
+| POST | `/volumeBackups.create` | Create a volume backup schedule |
+| GET | `/volumeBackups.one` | Fetch a volume backup by ID |
+| POST | `/volumeBackups.delete` | Delete a volume backup schedule |
+| POST | `/volumeBackups.update` | Update a volume backup schedule |
+| POST | `/volumeBackups.runManually` | Trigger an immediate volume backup |
+
+---
+
+## Key Endpoints
+
+### `POST /backup.create`
+
+Create a scheduled backup for a database. Schedules use cron expressions.
+
+<ParamField body="serviceType" type="string" required>
+  Type of database: `postgres`, `mysql`, `mariadb`, `mongo`.
+</ParamField>
+
+<ParamField body="postgresId / mysqlId / mariadbId / mongoId" type="string" required>
+  ID of the database to back up (field name must match `serviceType`).
+</ParamField>
+
+<ParamField body="destinationId" type="string" required>
+  ID of the backup destination (S3-compatible storage configured under Settings).
+</ParamField>
+
+<ParamField body="schedule" type="string" required>
+  Cron expression for the backup schedule (e.g., `0 2 * * *` for daily at 2 AM).
+</ParamField>
+
+<ParamField body="prefix" type="string">
+  Object key prefix (folder path) inside the destination bucket.
+</ParamField>
+
+<ParamField body="enabled" type="boolean">
+  Whether the schedule is active (default: `true`).
+</ParamField>
+
+<ResponseField name="backupId" type="string">
+  Unique ID of the created backup schedule.
+</ResponseField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/backup.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "serviceType": "postgres",
+    "postgresId": "pg_abc123",
+    "destinationId": "dest_s3_001",
+    "schedule": "0 3 * * *",
+    "prefix": "backups/production/postgres",
+    "enabled": true
+  }'
+```
+
+---
+
+### `POST /backup.manualBackupPostgres`
+
+Run an immediate PostgreSQL backup outside of the schedule.
+
+<ParamField body="backupId" type="string" required>
+  ID of the backup schedule to execute immediately.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/backup.manualBackupPostgres' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "backupId": "bkp_abc123"
+  }'
+```
+
+---
+
+### `GET /backup.listBackupFiles`
+
+List all backup files stored in a destination bucket, optionally filtered by prefix.
+
+<ParamField query="backupId" type="string" required>
+  ID of the backup schedule whose files to list.
+</ParamField>
+
+<ResponseField name="files" type="array">
+  Array of stored backup file objects.
+</ResponseField>
+
+<ResponseField name="files[].name" type="string">
+  Object key / filename in the destination bucket.
+</ResponseField>
+
+<ResponseField name="files[].size" type="number">
+  File size in bytes.
+</ResponseField>
+
+<ResponseField name="files[].lastModified" type="string">
+  ISO timestamp of last modification.
+</ResponseField>
+
+```bash
+curl -G 'https://your-instance.com/api/backup.listBackupFiles' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  --data-urlencode 'backupId=bkp_abc123'
+```
+
+---
+
+### `POST /volumeBackups.create`
+
+Create a scheduled backup for a Docker named volume.
+
+<ParamField body="serviceId" type="string" required>
+  ID of the service that owns the volume.
+</ParamField>
+
+<ParamField body="serviceType" type="string" required>
+  Service type: `application`, `postgres`, `mysql`, `mariadb`, `mongo`, `redis`, or `compose`.
+</ParamField>
+
+<ParamField body="volumeName" type="string" required>
+  Name of the Docker named volume to back up.
+</ParamField>
+
+<ParamField body="destinationId" type="string" required>
+  ID of the backup destination.
+</ParamField>
+
+<ParamField body="schedule" type="string" required>
+  Cron expression for the backup schedule.
+</ParamField>
+
+<ParamField body="prefix" type="string">
+  Object key prefix inside the destination bucket.
+</ParamField>
+
+<ParamField body="enabled" type="boolean">
+  Whether the schedule is active (default: `true`).
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/volumeBackups.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "serviceId": "app_xyz789",
+    "serviceType": "application",
+    "volumeName": "app_uploads",
+    "destinationId": "dest_s3_001",
+    "schedule": "0 4 * * 0",
+    "prefix": "volumes/production/uploads"
+  }'
+```
+
+---
+
+### `POST /volumeBackups.runManually`
+
+Immediately execute a volume backup outside the schedule.
+
+<ParamField body="volumeBackupId" type="string" required>
+  ID of the volume backup schedule to run.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/volumeBackups.runManually' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "volumeBackupId": "vbkp_001"
+  }'
+```
+
+---
+
+## Notes
+
+<Note>
+  Backup destinations must be configured under **Settings → Destinations** before creating backup schedules. Destinations support S3-compatible storage (AWS S3, Cloudflare R2, MinIO, etc.).
+</Note>
+
+<Tip>
+  Use `backup.manualBackupPostgres` (and its equivalents for other database types) before running migrations or schema changes to create a safe restore point.
+</Tip>

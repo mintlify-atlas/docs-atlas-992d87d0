@@ -1,0 +1,207 @@
+---
+title: "Projects"
+sidebarTitle: "Projects"
+description: "Create and manage projects and environments — the top-level organizational units in Dokploy that group applications, databases, and Compose stacks."
+---
+
+Projects are the top-level organizational containers in Dokploy. Each project holds one or more **environments** (e.g., production, staging, preview), and each environment hosts applications, databases, and Compose stacks. The Projects API lets you create, update, duplicate, and remove projects, as well as manage the environments within them. Duplicating a project copies its entire service configuration into a new environment, making it simple to spin up staging clones.
+
+## Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/project.create` | Create a new project |
+| GET | `/project.one` | Fetch a project by ID |
+| GET | `/project.all` | List all projects |
+| GET | `/project.allForPermissions` | List projects with permission metadata |
+| GET | `/project.search` | Search projects by name or description |
+| POST | `/project.remove` | Delete a project |
+| POST | `/project.update` | Update a project |
+| POST | `/project.duplicate` | Duplicate a project environment |
+| POST | `/environment.create` | Create an environment inside a project |
+| GET | `/environment.one` | Fetch an environment by ID |
+| GET | `/environment.byProjectId` | List environments for a project |
+| POST | `/environment.remove` | Delete an environment |
+| POST | `/environment.update` | Update an environment |
+| POST | `/environment.duplicate` | Duplicate an environment |
+| GET | `/environment.search` | Search environments |
+
+---
+
+## Key Endpoints
+
+### `POST /project.create`
+
+Create a new project in your Dokploy organization.
+
+<ParamField body="name" type="string" required>
+  Display name for the project.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional description of the project.
+</ParamField>
+
+<ParamField body="env" type="string">
+  Default environment variables shared across all services in this project (newline-separated `KEY=VALUE` pairs).
+</ParamField>
+
+<ResponseField name="projectId" type="string">
+  Unique ID of the created project.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Display name of the project.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string">
+  ISO timestamp of project creation.
+</ResponseField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/project.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "My SaaS Platform",
+    "description": "Production infrastructure for My SaaS"
+  }'
+```
+
+---
+
+### `POST /project.duplicate`
+
+Duplicate an environment from an existing project into a new or the same project. Optionally select which services to copy.
+
+<ParamField body="sourceEnvironmentId" type="string" required>
+  ID of the environment to duplicate.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  Name for the new environment.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional description.
+</ParamField>
+
+<ParamField body="includeServices" type="boolean">
+  Copy all services into the new environment (default: `true`).
+</ParamField>
+
+<ParamField body="selectedServices" type="array">
+  If `includeServices` is `false`, specify individual services to copy. Each item requires `id` (string) and `type` (`application`, `postgres`, `mysql`, `mariadb`, `mongo`, `redis`, or `compose`).
+</ParamField>
+
+<ParamField body="duplicateInSameProject" type="boolean">
+  When `true`, duplicate into the same project instead of creating a new one (default: `false`).
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/project.duplicate' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "sourceEnvironmentId": "env_prod_001",
+    "name": "staging",
+    "includeServices": true,
+    "duplicateInSameProject": true
+  }'
+```
+
+---
+
+### `POST /environment.create`
+
+Create a new environment within an existing project. Environments are isolated namespaces for services.
+
+<ParamField body="name" type="string" required>
+  Display name for the environment (e.g., `production`, `staging`).
+</ParamField>
+
+<ParamField body="projectId" type="string" required>
+  ID of the parent project.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional description.
+</ParamField>
+
+<ResponseField name="environmentId" type="string">
+  Unique ID of the created environment.
+</ResponseField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/environment.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "staging",
+    "projectId": "proj_abc123"
+  }'
+```
+
+---
+
+### `GET /project.search`
+
+Search projects by name or description with pagination support.
+
+<ParamField query="q" type="string">
+  Full-text search query matching name or description.
+</ParamField>
+
+<ParamField query="name" type="string">
+  Filter by exact or partial project name.
+</ParamField>
+
+<ParamField query="limit" type="number">
+  Maximum results to return (default: `20`).
+</ParamField>
+
+<ParamField query="offset" type="number">
+  Pagination offset (default: `0`).
+</ParamField>
+
+```bash
+curl -G 'https://your-instance.com/api/project.search' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  --data-urlencode 'q=saas' \
+  --data-urlencode 'limit=10'
+```
+
+---
+
+### `POST /project.remove`
+
+Delete a project and all its environments and services.
+
+<ParamField body="projectId" type="string" required>
+  ID of the project to delete.
+</ParamField>
+
+<Warning>
+  Removing a project is irreversible and will delete all environments, applications, databases, and Compose stacks within it.
+</Warning>
+
+```bash
+curl -X POST 'https://your-instance.com/api/project.remove' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "projectId": "proj_abc123"
+  }'
+```
+
+---
+
+## Notes
+
+<Tip>
+  Use `project.duplicate` to create a staging environment from production in seconds. All service configurations are copied — just update the environment variables before deploying.
+</Tip>
+
+<Note>
+  Every application, database, and Compose stack belongs to an **environment**, not directly to a project. Always create an environment first, then create services inside it.
+</Note>

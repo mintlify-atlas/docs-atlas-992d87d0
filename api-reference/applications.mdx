@@ -1,0 +1,271 @@
+---
+title: "Applications"
+sidebarTitle: "Applications"
+description: "Create, configure, deploy, and manage containerized applications on your Dokploy instance using the Applications API."
+---
+
+Applications are the primary workload unit in Dokploy. They can be sourced from GitHub, GitLab, Bitbucket, Gitea, a custom Git URL, a Docker image, or a file drop. Once created, you can configure the build type, environment variables, domains, and then trigger a deployment — all programmatically through the API.
+
+## Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/application.create` | Create a new application |
+| GET | `/application.one` | Fetch a single application by ID |
+| POST | `/application.update` | Update application configuration |
+| POST | `/application.delete` | Delete an application |
+| POST | `/application.deploy` | Trigger a new deployment |
+| POST | `/application.redeploy` | Re-run the last deployment |
+| POST | `/application.stop` | Stop the running application |
+| POST | `/application.start` | Start a stopped application |
+| POST | `/application.reload` | Reload the application service |
+| POST | `/application.saveEnvironment` | Save environment variables and build args |
+| POST | `/application.saveBuildType` | Configure build type (Dockerfile, Nixpacks, etc.) |
+| POST | `/application.saveGithubProvider` | Link a GitHub repository |
+| POST | `/application.saveGitlabProvider` | Link a GitLab repository |
+| POST | `/application.saveBitbucketProvider` | Link a Bitbucket repository |
+| POST | `/application.saveGiteaProvider` | Link a Gitea repository |
+| POST | `/application.saveDockerProvider` | Set a Docker image as the source |
+| POST | `/application.saveGitProvider` | Link a custom Git repository |
+| POST | `/application.disconnectGitProvider` | Remove the linked Git provider |
+| POST | `/application.refreshToken` | Regenerate the webhook token |
+| POST | `/application.cleanQueues` | Clear the deployment job queue |
+| POST | `/application.clearDeployments` | Remove old deployment records |
+| POST | `/application.killBuild` | Abort an in-progress build |
+| GET | `/application.readTraefikConfig` | Read the Traefik routing config |
+| POST | `/application.updateTraefikConfig` | Update the Traefik routing config |
+| GET | `/application.readAppMonitoring` | Get resource monitoring stats |
+| POST | `/application.move` | Move an application to another environment |
+| POST | `/application.cancelDeployment` | Cancel a queued or running deployment |
+| POST | `/application.markRunning` | Manually mark an application as running |
+| GET | `/application.search` | Search applications |
+
+---
+
+## Key Endpoints
+
+### `POST /application.create`
+
+Create a new application within a project environment.
+
+<ParamField body="name" type="string" required>
+  Display name for the application.
+</ParamField>
+
+<ParamField body="environmentId" type="string" required>
+  ID of the environment (inside a project) to create the application in.
+</ParamField>
+
+<ParamField body="appName" type="string">
+  Internal Docker service name. Auto-generated if omitted.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional description of the application.
+</ParamField>
+
+<ParamField body="serverId" type="string">
+  Target server ID. Required in cloud mode or when `remoteServersOnly` is enabled.
+</ParamField>
+
+<ResponseField name="applicationId" type="string">
+  Unique identifier of the created application.
+</ResponseField>
+
+<ResponseField name="appName" type="string">
+  The internal Docker service name assigned to the application.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Display name of the application.
+</ResponseField>
+
+<ResponseField name="applicationStatus" type="string">
+  Initial status — `idle`, `running`, `done`, or `error`.
+</ResponseField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/application.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "my-web-app",
+    "environmentId": "env_abc123"
+  }'
+```
+
+---
+
+### `POST /application.deploy`
+
+Trigger a full build and deployment of the application from its configured source.
+
+<ParamField body="applicationId" type="string" required>
+  ID of the application to deploy.
+</ParamField>
+
+<ParamField body="title" type="string">
+  Optional label shown in the deployment history.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional notes about this deployment.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/application.deploy' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "applicationId": "app_xyz789",
+    "title": "Release v1.2.0",
+    "description": "New feature: dark mode"
+  }'
+```
+
+---
+
+### `POST /application.redeploy`
+
+Re-run the most recent deployment without pulling new source code.
+
+<ParamField body="applicationId" type="string" required>
+  ID of the application to redeploy.
+</ParamField>
+
+<ParamField body="title" type="string">
+  Optional label for this redeployment entry.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional notes.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/application.redeploy' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "applicationId": "app_xyz789"
+  }'
+```
+
+---
+
+### `POST /application.saveEnvironment`
+
+Set or update environment variables, build arguments, and build secrets for an application.
+
+<ParamField body="applicationId" type="string" required>
+  ID of the application.
+</ParamField>
+
+<ParamField body="env" type="string | null" required>
+  Newline-separated `KEY=VALUE` pairs for runtime environment variables. Pass `null` to clear.
+</ParamField>
+
+<ParamField body="buildArgs" type="string | null" required>
+  Newline-separated Docker build arguments (`ARG_NAME=value`). Pass `null` to clear.
+</ParamField>
+
+<ParamField body="buildSecrets" type="string | null" required>
+  Newline-separated build secrets. Pass `null` to clear.
+</ParamField>
+
+<ParamField body="createEnvFile" type="boolean" required>
+  When `true`, write a `.env` file into the container at runtime.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/application.saveEnvironment' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "applicationId": "app_xyz789",
+    "env": "DATABASE_URL=postgres://localhost/mydb\nPORT=3000",
+    "buildArgs": null,
+    "buildSecrets": null,
+    "createEnvFile": false
+  }'
+```
+
+---
+
+### `POST /application.update`
+
+Update any property of an existing application — name, resource limits, source provider fields, Swarm config, and more.
+
+<ParamField body="applicationId" type="string" required>
+  ID of the application to update.
+</ParamField>
+
+<ParamField body="name" type="string">
+  New display name.
+</ParamField>
+
+<ParamField body="replicas" type="number">
+  Desired number of running replicas.
+</ParamField>
+
+<ParamField body="memoryLimit" type="string">
+  Hard memory limit (e.g., `512m`, `1g`).
+</ParamField>
+
+<ParamField body="cpuLimit" type="string">
+  Hard CPU limit (e.g., `0.5`, `1`).
+</ParamField>
+
+<ParamField body="autoDeploy" type="boolean">
+  Enable automatic deployment on Git push webhook.
+</ParamField>
+
+<ParamField body="buildType" type="string">
+  Build strategy: `dockerfile`, `heroku_buildpacks`, `paketo_buildpacks`, `nixpacks`, `static`, or `railpack`.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/application.update' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "applicationId": "app_xyz789",
+    "replicas": 2,
+    "memoryLimit": "512m",
+    "autoDeploy": true
+  }'
+```
+
+---
+
+### `POST /application.delete`
+
+Permanently delete an application and remove its Docker service and Traefik configuration.
+
+<ParamField body="applicationId" type="string" required>
+  ID of the application to delete.
+</ParamField>
+
+<Warning>
+  This action is irreversible. The application's Docker service, configs, and deployment history are permanently removed.
+</Warning>
+
+```bash
+curl -X POST 'https://your-instance.com/api/application.delete' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "applicationId": "app_xyz789"
+  }'
+```
+
+---
+
+## Notes
+
+<Tip>
+  To automate CI/CD, call `application.deploy` from your pipeline after pushing code. Combine with `application.saveEnvironment` to inject build-time secrets securely.
+</Tip>
+
+<Note>
+  All endpoints require a valid API key passed as a `Bearer` token in the `Authorization` header. Generate one under **Settings → API Keys** in the Dokploy dashboard.
+</Note>

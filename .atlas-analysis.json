@@ -1,0 +1,155 @@
+{
+  "projectType": "saas",
+  "projectName": "Dokploy",
+  "projectDescription": "Dokploy is a free, self-hostable Platform as a Service (PaaS) that simplifies deployment and management of applications, databases, and infrastructure on your own VPS.",
+  "theme": "aspen",
+  "primaryColor": "#7c7c7a",
+  "lightColor": "#101010",
+  "darkColor": "#f4f4f4",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "self-hosting"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/applications",
+              "features/databases",
+              "features/docker-compose",
+              "features/backups",
+              "features/domains-ssl"
+            ]
+          },
+          {
+            "group": "Infrastructure",
+            "pages": [
+              "infrastructure/multi-server",
+              "infrastructure/docker-swarm",
+              "infrastructure/traefik",
+              "infrastructure/monitoring"
+            ]
+          },
+          {
+            "group": "Integrations",
+            "pages": [
+              "integrations/git-providers",
+              "integrations/notifications",
+              "integrations/registries",
+              "integrations/templates"
+            ]
+          },
+          {
+            "group": "Administration",
+            "pages": [
+              "administration/users-permissions",
+              "administration/organizations",
+              "administration/schedules",
+              "administration/settings"
+            ]
+          },
+          {
+            "group": "Enterprise",
+            "pages": [
+              "enterprise/overview",
+              "enterprise/sso",
+              "enterprise/audit-logs"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/overview",
+              "api-reference/authentication"
+            ]
+          },
+          {
+            "group": "Applications & Compose",
+            "pages": [
+              "api-reference/applications",
+              "api-reference/compose",
+              "api-reference/deployments"
+            ]
+          },
+          {
+            "group": "Databases",
+            "pages": [
+              "api-reference/databases",
+              "api-reference/backups"
+            ]
+          },
+          {
+            "group": "Infrastructure",
+            "pages": [
+              "api-reference/servers",
+              "api-reference/domains",
+              "api-reference/projects"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "api-reference/notifications",
+              "api-reference/git-providers",
+              "api-reference/settings"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Deploy any application (Node.js, PHP, Python, Go, Ruby, etc.) from Git or Docker",
+    "Managed databases: PostgreSQL, MySQL, MariaDB, MongoDB, Redis, libsql",
+    "Native Docker Compose support for multi-container applications",
+    "Automated database backups to S3-compatible external storage",
+    "Multi-server management with Docker Swarm clustering",
+    "One-click open-source templates (Plausible, Pocketbase, Cal.com, etc.)",
+    "Automatic Traefik integration for routing, SSL, and load balancing",
+    "Real-time monitoring of CPU, memory, storage, and network",
+    "Rich notifications via Slack, Discord, Telegram, Email, Ntfy, and more",
+    "REST API and tRPC-based programmatic access",
+    "Preview deployments per branch",
+    "Scheduled tasks and cron jobs",
+    "AI-assisted deployment configuration",
+    "Enterprise features: SSO, audit logs, custom roles, whitelabeling"
+  ],
+  "publicApiSurface": [
+    "POST /project.create",
+    "GET /project.all",
+    "POST /application.create",
+    "POST /application.deploy",
+    "POST /application.redeploy",
+    "POST /application.start / stop / delete",
+    "POST /compose.create",
+    "POST /compose.deploy",
+    "POST /postgres.create / deploy / remove",
+    "POST /mysql.create / deploy / remove",
+    "POST /mongo.create / deploy / remove",
+    "POST /redis.create / deploy / remove",
+    "POST /mariadb.create / deploy / remove",
+    "POST /backup.create / manualBackupPostgres / manualBackupMySql",
+    "POST /server.create / setup / validate",
+    "POST /domain.create / generateDomain / validateDomain",
+    "POST /notification.createSlack / createDiscord / createTelegram",
+    "GET /deployment.all / allByCompose",
+    "POST /user.createApiKey / deleteApiKey",
+    "POST /schedule.create / runManually",
+    "POST /rollback.rollback",
+    "GET /settings.health",
+    "POST /organization.create / update"
+  ]
+}

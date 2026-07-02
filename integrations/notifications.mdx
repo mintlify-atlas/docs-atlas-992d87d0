@@ -1,0 +1,273 @@
+---
+title: "Deployment Notifications and Alerts"
+sidebarTitle: "Notifications"
+description: "Get notified when deployments succeed or fail via Slack, Discord, Telegram, Email, Resend, Gotify, Ntfy, Microsoft Teams, Lark, Pushover, Mattermost, and custom webhooks."
+---
+
+Knowing immediately when a deployment succeeds, fails, or when your server is running low on resources is critical for unattended production workloads. Dokploy's notification system lets you configure one or more channels so that important events are always surfaced in the tools your team already uses — whether that's a Slack channel, a Telegram chat, an email inbox, or a custom webhook endpoint.
+
+## Supported Channels
+
+<CardGroup cols={3}>
+  <Card title="Slack" icon="slack">
+    Post messages to any Slack channel using an incoming webhook URL.
+  </Card>
+  <Card title="Discord" icon="discord">
+    Send embed messages to a Discord channel using a Discord webhook.
+  </Card>
+  <Card title="Telegram" icon="telegram">
+    Push messages to a Telegram chat or group via the Bot API.
+  </Card>
+  <Card title="Email (SMTP)" icon="envelope">
+    Send HTML emails through any SMTP server.
+  </Card>
+  <Card title="Resend" icon="paper-plane">
+    Send transactional emails using the Resend API.
+  </Card>
+  <Card title="Gotify" icon="bell">
+    Push notifications to a self-hosted Gotify server.
+  </Card>
+  <Card title="Ntfy" icon="message">
+    Deliver push notifications via ntfy (self-hosted or ntfy.sh).
+  </Card>
+  <Card title="Microsoft Teams" icon="microsoft">
+    Post adaptive cards to a Microsoft Teams channel via an incoming webhook.
+  </Card>
+  <Card title="Lark" icon="feather">
+    Send messages to Lark (Feishu) using a bot webhook URL.
+  </Card>
+  <Card title="Pushover" icon="mobile">
+    Deliver push notifications to mobile devices with the Pushover API.
+  </Card>
+  <Card title="Mattermost" icon="comments">
+    Post messages to a Mattermost channel using an incoming webhook.
+  </Card>
+  <Card title="Custom Webhook" icon="webhook">
+    POST a JSON payload to any URL for integration with any service.
+  </Card>
+</CardGroup>
+
+---
+
+## Channel Configuration
+
+Each channel requires a small set of credentials. The fields below are the minimum you need to supply when creating a notification.
+
+### Slack
+
+| Field | Description |
+|---|---|
+| **Name** | A friendly label for this notification entry. |
+| **Webhook URL** | The incoming webhook URL generated in your Slack app configuration (e.g. `https://hooks.slack.com/services/…`). |
+| **Channel** | The Slack channel name to post to (e.g. `#deployments`). |
+
+### Discord
+
+| Field | Description |
+|---|---|
+| **Name** | A friendly label for this notification entry. |
+| **Webhook URL** | The Discord webhook URL from **Server Settings → Integrations → Webhooks**. |
+
+Discord notifications are sent as rich embed messages. You can optionally enable **Decoration** to prefix messages with `>` quote styling.
+
+### Telegram
+
+| Field | Description |
+|---|---|
+| **Name** | A friendly label for this notification entry. |
+| **Bot Token** | The token returned by [@BotFather](https://t.me/BotFather) when you created the bot (e.g. `123456:ABC-DEF…`). |
+| **Chat ID** | The numeric chat or group ID the bot should message. You can find it by sending a message to the bot and calling `getUpdates` on the Bot API. |
+
+### Email (SMTP)
+
+| Field | Description |
+|---|---|
+| **Name** | A friendly label for this notification entry. |
+| **SMTP Host** | Hostname of your SMTP server (e.g. `smtp.gmail.com`). |
+| **SMTP Port** | Port number — typically `587` (STARTTLS) or `465` (SSL). |
+| **Username** | SMTP authentication username (usually your email address). |
+| **Password** | SMTP authentication password or app-specific password. |
+| **From Address** | The sender address shown in the `From:` header. |
+| **To Addresses** | One or more recipient addresses. |
+
+### Resend
+
+| Field | Description |
+|---|---|
+| **Name** | A friendly label for this notification entry. |
+| **API Key** | Your Resend API key from the [Resend dashboard](https://resend.com/api-keys). |
+| **From Address** | A verified sender address or domain in your Resend account. |
+| **To Addresses** | One or more recipient addresses. |
+
+### Gotify
+
+| Field | Description |
+|---|---|
+| **Name** | A friendly label for this notification entry. |
+| **Server URL** | Base URL of your Gotify instance (e.g. `https://gotify.example.com`). |
+| **Token** | An application token generated in the Gotify UI. |
+
+### Ntfy
+
+| Field | Description |
+|---|---|
+| **Name** | A friendly label for this notification entry. |
+| **Server URL** | Base URL of your ntfy instance or `https://ntfy.sh`. |
+| **Topic** | The ntfy topic to publish to. |
+| **Token** | An access token if your ntfy server requires authentication (optional). |
+
+### Microsoft Teams
+
+| Field | Description |
+|---|---|
+| **Name** | A friendly label for this notification entry. |
+| **Webhook URL** | The incoming webhook URL from the Teams channel connector settings. |
+
+### Lark (Feishu)
+
+| Field | Description |
+|---|---|
+| **Name** | A friendly label for this notification entry. |
+| **Webhook URL** | The bot webhook URL from your Lark/Feishu group robot settings. |
+
+### Pushover
+
+| Field | Description |
+|---|---|
+| **Name** | A friendly label for this notification entry. |
+| **User Key** | Your Pushover user key from the [Pushover dashboard](https://pushover.net/). |
+| **Token** | The API token of the Pushover application you created. |
+
+### Mattermost
+
+| Field | Description |
+|---|---|
+| **Name** | A friendly label for this notification entry. |
+| **Webhook URL** | The incoming webhook URL from **Integrations → Incoming Webhooks** in Mattermost. |
+| **Channel** | The Mattermost channel to post to (e.g. `deployments`). |
+| **Username** | Optional display name for the bot (defaults to `Dokploy Bot`). |
+
+---
+
+## Adding a Notification
+
+<Steps>
+  <Step title="Open Notifications settings">
+    In the Dokploy dashboard, navigate to **Settings → Notifications** and click **Add Notification**.
+  </Step>
+  <Step title="Select a channel">
+    Choose the channel type from the list (Slack, Discord, Telegram, etc.).
+  </Step>
+  <Step title="Fill in credentials">
+    Enter the required fields for the selected channel (see the tables above).
+  </Step>
+  <Step title="Test the connection">
+    Click **Test Connection**. Dokploy will call the corresponding test endpoint (e.g. `notification.testSlackConnection`, `notification.testDiscordConnection`) and send a `"Hi, From Dokploy 👋"` test message to your channel. Verify that the message arrives before saving.
+  </Step>
+  <Step title="Save">
+    Click **Save**. Dokploy calls the corresponding create mutation (e.g. `notification.createSlack`, `notification.createTelegram`) and the notification is now active.
+  </Step>
+</Steps>
+
+---
+
+## Testing a Connection
+
+Every channel exposes a **Test Connection** button that fires a test message before you commit to saving the configuration. The test endpoints used internally are:
+
+| Channel | Test Endpoint |
+|---|---|
+| Slack | `notification.testSlackConnection` |
+| Discord | `notification.testDiscordConnection` |
+| Telegram | `notification.testTelegramConnection` |
+| Email | `notification.testEmailConnection` |
+| Resend | `notification.testResendConnection` |
+| Gotify | `notification.testGotifyConnection` |
+| Ntfy | `notification.testNtfyConnection` |
+| Microsoft Teams | `notification.testTeamsConnection` |
+| Lark | `notification.testLarkConnection` |
+| Pushover | `notification.testPushoverConnection` |
+| Mattermost | `notification.testMattermostConnection` |
+| Custom Webhook | `notification.testCustomConnection` |
+
+If a test fails, the error message returned by the provider (e.g. `invalid_auth` from Slack, or an HTTP 403 from your SMTP relay) is surfaced in the dashboard so you can correct the credentials without guessing.
+
+---
+
+## Notification Events
+
+Dokploy fires a notification for the following events:
+
+| Event | Description |
+|---|---|
+| **Deploy success** | A build and deployment completed without errors. |
+| **Deploy failure** | A build or deployment step returned a non-zero exit code or timed out. |
+| **Server threshold exceeded** | CPU or memory usage on the Dokploy server or a connected remote server crossed a configured threshold. |
+
+You can attach multiple notification channels to the same Dokploy instance — for example, send all deployment events to a Slack channel and threshold alerts to PagerDuty via a custom webhook.
+
+---
+
+## Server Resource Threshold Alerts
+
+Dokploy's metrics agent monitors CPU and memory usage. When usage crosses a threshold, the agent calls `notification.receiveNotification` with the following payload:
+
+```json
+{
+  "ServerType": "Dokploy",
+  "Type": "CPU",
+  "Value": 94.2,
+  "Threshold": 90,
+  "Message": "CPU usage exceeded threshold",
+  "Timestamp": "2024-01-15T12:34:56.789Z",
+  "Token": "<metrics-token>"
+}
+```
+
+`ServerType` is either `"Dokploy"` (the local server) or `"Remote"` (a connected remote server). The token is validated against the stored metrics configuration before the alert is dispatched.
+
+<Note>
+  The `notification.receiveNotification` endpoint is public and authenticated solely by the metrics token. Keep the token confidential and rotate it if you suspect it has been leaked.
+</Note>
+
+---
+
+## Custom Webhooks
+
+The **Custom Webhook** channel lets you integrate Dokploy notifications with any HTTP service that accepts a POST request — incident management tools, custom Slack bots, internal dashboards, etc.
+
+When a notification fires, Dokploy sends a `POST` request to your URL with the following JSON body:
+
+```json
+{
+  "title": "Deploy Success",
+  "message": "Application my-app deployed successfully.",
+  "timestamp": "2024-01-15T12:34:56.789Z"
+}
+```
+
+You can verify the integration by clicking **Test Connection**, which calls `notification.testCustomConnection` and sends a `"Hi, From Dokploy 👋"` payload to your endpoint.
+
+---
+
+## Managing Notifications
+
+| Action | API Endpoint |
+|---|---|
+| List all notifications | `notification.all` |
+| Get a single notification | `notification.one` |
+| Delete a notification | `notification.remove` |
+| Update Slack | `notification.updateSlack` |
+| Update Discord | `notification.updateDiscord` |
+| Update Telegram | `notification.updateTelegram` |
+| Update Email | `notification.updateEmail` |
+| Update Resend | `notification.updateResend` |
+| Update Gotify | `notification.updateGotify` |
+| Update Ntfy | `notification.updateNtfy` |
+| Update Teams | `notification.updateTeams` |
+| Update Lark | `notification.updateLark` |
+| Update Pushover | `notification.updatePushover` |
+| Update Mattermost | `notification.updateMattermost` |
+| Update Custom | `notification.updateCustom` |
+
+All mutation endpoints require the `notification` permission at the appropriate level (`create`, `update`, or `delete`).

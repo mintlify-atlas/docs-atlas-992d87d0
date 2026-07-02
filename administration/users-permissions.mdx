@@ -1,0 +1,161 @@
+---
+title: "User Management and Role-Based Access Control"
+sidebarTitle: "Users & Permissions"
+description: "Invite team members, assign roles, and control access to projects and services with Dokploy's role-based permission system."
+---
+
+Dokploy supports full team collaboration through a built-in role-based access control (RBAC) system. Every user belongs to one or more organizations and is assigned a role that dictates what they can see and do. Owners and admins can invite new members, revoke access, and fine-tune permissions down to the individual service level — all from within the Dokploy dashboard.
+
+## Roles
+
+Dokploy ships with three built-in roles plus a special owner role that is assigned automatically when an organization is created.
+
+| Role | Description |
+|------|-------------|
+| **Owner** | Full control over the organization. Can manage all resources, settings, and members. The owner role is non-transferable and cannot be assigned via invitation. |
+| **Admin** | Can manage all projects, services, servers, and members (except other admins). Cannot delete the owner or change owner-level settings. |
+| **Member** | Limited access by default. An admin or owner can grant fine-grained permissions to individual projects, services, git providers, and servers. |
+
+<Note>
+  The owner account is created automatically during initial setup. There can only be one owner per organization, and the role cannot be transferred or assigned to a new user via an invitation.
+</Note>
+
+Custom roles (Enterprise) can also be defined at the organization level, letting you compose exactly the set of permissions a group of users needs. See the [Enterprise overview](/enterprise/overview) for details.
+
+## Inviting Users
+
+Use the **Invite Member** flow to add a collaborator to your organization. Dokploy creates a time-limited invitation (valid for 48 hours) and — when an email notification provider is configured — sends the invitation link by email via `user.sendInvitation`.
+
+<Steps>
+  <Step title="Open Organization Settings">
+    In the Dokploy sidebar, click **Settings** → **Team**.
+  </Step>
+  <Step title="Click Invite Member">
+    Press the **Invite Member** button in the top-right corner of the Members table.
+  </Step>
+  <Step title="Enter the email address">
+    Type the recipient's email address. Dokploy checks whether the address is already a member or has a pending invitation and shows an error if so.
+  </Step>
+  <Step title="Select a role">
+    Choose **admin**, **member**, or any custom role defined for your organization. You cannot invite someone as **owner**.
+  </Step>
+  <Step title="Send the invitation">
+    Click **Send Invitation**. If you have an email or Resend notification provider configured, Dokploy calls `user.sendInvitation` to dispatch the invitation email containing a sign-up link.
+  </Step>
+</Steps>
+
+In self-hosted mode you can also create a user directly with credentials (bypassing the email flow) using `user.createUserWithCredentials`, which requires `member.create` permission.
+
+## Managing Invitations
+
+All pending invitations for the active organization can be listed with `organization.allInvitations`. Each entry includes the invitee's email, their assigned role, and the expiration timestamp.
+
+To cancel an outstanding invitation before it is accepted, call `organization.removeInvitation` with the `invitationId`. This permanently deletes the record and invalidates the invitation link.
+
+```typescript
+// List all pending invitations
+const invitations = await trpc.organization.allInvitations.query();
+
+// Cancel a specific invitation
+await trpc.organization.removeInvitation.mutate({ invitationId: "abc123" });
+```
+
+A user can also view the invitations addressed to their own account via `user.getInvitations`, which returns only non-expired, pending invitations together with the originating organization details.
+
+## Assigning Permissions
+
+For **member**-role users, an owner or admin can configure granular permissions using `user.assignPermissions`. These flags override the defaults set by the built-in member role and control exactly which resources the user can interact with.
+
+The following permission flags are available:
+
+| Flag | Effect |
+|------|--------|
+| `accessedProjects` | Array of project IDs the member can see and work in |
+| `accessedServices` | Array of service IDs the member can access |
+| `accessedEnvironments` | Array of environment IDs the member can read |
+| `accessedGitProviders` | Array of git provider IDs (requires valid license) |
+| `accessedServers` | Array of server IDs (requires valid license) |
+| `canCreateProjects` | Allow the member to create new projects |
+| `canDeleteProjects` | Allow the member to delete projects |
+| `canCreateServices` | Allow the member to create services inside accessible projects |
+| `canDeleteServices` | Allow the member to delete services |
+| `canCreateEnvironments` | Allow the member to create environments |
+| `canDeleteEnvironments` | Allow the member to delete environments |
+| `canAccessToDocker` | Grant access to the Docker panel |
+| `canAccessToTraefikFiles` | Grant access to Traefik configuration files |
+| `canAccessToAPI` | Grant access to the API key management section |
+| `canAccessToSSHKeys` | Grant access to SSH key management |
+| `canAccessToGitProviders` | Grant access to Git provider configuration |
+
+```typescript
+await trpc.user.assignPermissions.mutate({
+  id: "user_abc",
+  accessedProjects: ["proj_1", "proj_2"],
+  canCreateServices: true,
+  canDeleteServices: false,
+  canAccessToDocker: true,
+});
+```
+
+Only the organization owner (verified by matching `ownerId`) can call `user.assignPermissions`.
+
+## Viewing Team Members
+
+Call `user.all` to retrieve every member of the active organization, ordered by join date. The response includes each member's role and their linked user record (name, email, avatar).
+
+```typescript
+const members = await trpc.user.all.query();
+// Returns: Array<{ role, createdAt, user: { id, email, firstName, lastName } }>
+```
+
+To inspect a single member — for example, to view their current permission flags — use `user.one` with a `userId`. Owners and admins can look up any member; regular members can only query themselves unless they hold the `member.update` permission.
+
+## Removing Users
+
+Owners and admins can remove a member from the organization with `user.remove`. The following rules apply:
+
+- The **owner** cannot be removed.
+- An **admin** cannot remove themselves.
+- An **admin** cannot remove another admin — only the owner can do that.
+
+```typescript
+await trpc.user.remove.mutate({ userId: "user_xyz" });
+```
+
+<Note>
+  Removing a user from an organization does **not** delete their Dokploy account. If the user belongs to multiple organizations they retain access to those other workspaces. Use `user.checkUserOrganizations` to check how many organizations a user currently belongs to before removing them.
+</Note>
+
+## Root Access
+
+On Dokploy Cloud, `user.haveRootAccess` checks whether the calling user is the platform-level super-admin (identified via the `USER_ADMIN_ID` environment variable) or is operating under an impersonation session initiated by that admin. This check is only meaningful on Cloud; it always returns `false` on self-hosted installations.
+
+```typescript
+const isRoot = await trpc.user.haveRootAccess.query();
+```
+
+## API Keys per User
+
+Every Dokploy user can generate personal API keys for programmatic access. Keys are scoped to a specific organization and support optional rate limiting and request capping.
+
+**Create an API key**
+
+```typescript
+const key = await trpc.user.createApiKey.mutate({
+  name: "CI Deploy Key",
+  metadata: { organizationId: "org_abc" },
+  expiresIn: 2592000, // 30 days in seconds
+  rateLimitEnabled: true,
+  rateLimitMax: 100,
+  rateLimitTimeWindow: 60000, // 1 minute
+});
+// key.key contains the raw secret — store it securely, it won't be shown again
+```
+
+**Delete an API key**
+
+```typescript
+await trpc.user.deleteApiKey.mutate({ apiKeyId: "key_abc" });
+```
+
+Only the owner of the key (matched by `referenceId`) can delete it. Use `user.generateToken` to obtain a short-lived session token for webhook or CI contexts.

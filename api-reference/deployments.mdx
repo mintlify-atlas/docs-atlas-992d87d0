@@ -1,0 +1,176 @@
+---
+title: "Deployments"
+sidebarTitle: "Deployments"
+description: "Query deployment history, monitor queues, manage preview deployments, kill processes, and perform rollbacks across all service types."
+---
+
+The Deployments API provides read and management access to every deployment record in Dokploy. You can list deployments per service, per server, or across all services in a centralized view. The API also covers preview deployments (spin-ups triggered by Git pull requests), the BullMQ queue, and rollback operations that restore a previous Docker image.
+
+## Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/deployment.all` | List all deployments for an application |
+| GET | `/deployment.allByCompose` | List all deployments for a Compose stack |
+| GET | `/deployment.allByServer` | List deployments on a specific server |
+| GET | `/deployment.allCentralized` | List all deployments across every service |
+| GET | `/deployment.queueList` | Get the current deployment job queue |
+| GET | `/deployment.allByType` | Filter deployments by service type |
+| POST | `/deployment.killProcess` | Kill a running deployment process |
+| POST | `/deployment.removeDeployment` | Delete a deployment record |
+| GET | `/previewDeployment.all` | List all preview deployments for an app |
+| GET | `/previewDeployment.one` | Fetch a single preview deployment |
+| POST | `/previewDeployment.redeploy` | Redeploy a preview deployment |
+| POST | `/previewDeployment.delete` | Delete a preview deployment |
+| POST | `/rollback.rollback` | Roll back to a previous deployment image |
+| POST | `/rollback.delete` | Delete a rollback record |
+
+---
+
+## Key Endpoints
+
+### `GET /deployment.all`
+
+Retrieve the full deployment history for a single application.
+
+<ParamField query="applicationId" type="string" required>
+  ID of the application whose deployments to list.
+</ParamField>
+
+<ResponseField name="deploymentId" type="string">
+  Unique ID of the deployment.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Deployment status: `running`, `done`, `error`, or `queued`.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string">
+  ISO timestamp of when the deployment was created.
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  Optional deployment label.
+</ResponseField>
+
+<ResponseField name="logPath" type="string">
+  Path to the deployment log file on the server.
+</ResponseField>
+
+```bash
+curl -G 'https://your-instance.com/api/deployment.all' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  --data-urlencode 'applicationId=app_xyz789'
+```
+
+---
+
+### `GET /deployment.allCentralized`
+
+Retrieve deployments across all services — applications and Compose stacks — in a single paginated response. Useful for building an organization-wide activity feed.
+
+<ParamField query="page" type="number">
+  Page number (default: `1`).
+</ParamField>
+
+<ParamField query="limit" type="number">
+  Results per page (default: `10`).
+</ParamField>
+
+```bash
+curl -G 'https://your-instance.com/api/deployment.allCentralized' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  --data-urlencode 'page=1' \
+  --data-urlencode 'limit=20'
+```
+
+---
+
+### `POST /deployment.killProcess`
+
+Forcefully terminate a deployment that is stuck or running unexpectedly long.
+
+<ParamField body="deploymentId" type="string" required>
+  ID of the deployment to kill.
+</ParamField>
+
+<ParamField body="serverId" type="string">
+  Server ID if the deployment is on a remote server.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/deployment.killProcess' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "deploymentId": "dep_abc123"
+  }'
+```
+
+---
+
+### `POST /rollback.rollback`
+
+Roll back an application to a previously deployed Docker image. Rollbacks are only available when rollback support is enabled on the application and a previous image tag exists.
+
+<ParamField body="applicationId" type="string" required>
+  ID of the application to roll back.
+</ParamField>
+
+<ParamField body="rollbackId" type="string" required>
+  ID of the rollback record to restore.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/rollback.rollback' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "applicationId": "app_xyz789",
+    "rollbackId": "rbk_001"
+  }'
+```
+
+---
+
+### `GET /previewDeployment.all`
+
+List all preview deployments for an application, typically one per open pull request.
+
+<ParamField query="applicationId" type="string" required>
+  ID of the parent application.
+</ParamField>
+
+<ResponseField name="previewDeploymentId" type="string">
+  Unique ID of the preview deployment.
+</ResponseField>
+
+<ResponseField name="branch" type="string">
+  Git branch or PR reference used for this preview.
+</ResponseField>
+
+<ResponseField name="domain" type="string">
+  Assigned preview domain URL.
+</ResponseField>
+
+<ResponseField name="previewStatus" type="string">
+  Status: `running`, `done`, `error`, or `idle`.
+</ResponseField>
+
+```bash
+curl -G 'https://your-instance.com/api/previewDeployment.all' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  --data-urlencode 'applicationId=app_xyz789'
+```
+
+---
+
+## Notes
+
+<Tip>
+  Poll `deployment.queueList` to monitor pending jobs before triggering a new deployment — this prevents queue overflow on busy servers.
+</Tip>
+
+<Note>
+  Preview deployments require the application to have `isPreviewDeploymentsActive` set to `true`. Configure this via `application.update`.
+</Note>

@@ -1,0 +1,234 @@
+---
+title: "Notifications"
+sidebarTitle: "Notifications"
+description: "Configure deployment event notifications for Slack, Telegram, Discord, Email, Resend, Gotify, Ntfy, Teams, Pushover, Lark, and custom webhooks."
+---
+
+The Notifications API lets you connect Dokploy to any alerting channel so your team is instantly informed of deployment successes, failures, and other system events. Each notification provider has its own create and update endpoints, plus a test endpoint to verify connectivity before going live. You can register multiple notification channels and configure which event types trigger each one.
+
+## Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/notification.createSlack` | Create a Slack notification |
+| POST | `/notification.updateSlack` | Update a Slack notification |
+| POST | `/notification.testSlackConnection` | Test a Slack webhook |
+| POST | `/notification.createTelegram` | Create a Telegram notification |
+| POST | `/notification.updateTelegram` | Update a Telegram notification |
+| POST | `/notification.testTelegramConnection` | Test a Telegram bot connection |
+| POST | `/notification.createDiscord` | Create a Discord notification |
+| POST | `/notification.updateDiscord` | Update a Discord notification |
+| POST | `/notification.testDiscordConnection` | Test a Discord webhook |
+| POST | `/notification.createEmail` | Create an SMTP email notification |
+| POST | `/notification.updateEmail` | Update an SMTP email notification |
+| POST | `/notification.testEmailConnection` | Test the email connection |
+| POST | `/notification.createResend` | Create a Resend email notification |
+| POST | `/notification.updateResend` | Update a Resend notification |
+| POST | `/notification.testResendConnection` | Test the Resend connection |
+| POST | `/notification.remove` | Delete a notification channel |
+| GET | `/notification.one` | Fetch a notification channel by ID |
+| GET | `/notification.all` | List all notification channels |
+| POST | `/notification.receiveNotification` | Send a test event to a channel |
+| POST | `/notification.createGotify` | Create a Gotify notification |
+| POST | `/notification.createNtfy` | Create an Ntfy notification |
+| POST | `/notification.createCustom` | Create a custom webhook notification |
+| POST | `/notification.createLark` | Create a Lark notification |
+| POST | `/notification.createTeams` | Create a Microsoft Teams notification |
+| POST | `/notification.createPushover` | Create a Pushover notification |
+
+---
+
+## Key Endpoints
+
+### `POST /notification.createSlack`
+
+Set up a Slack notification channel using an Incoming Webhook URL.
+
+<ParamField body="name" type="string" required>
+  Display name for this notification channel.
+</ParamField>
+
+<ParamField body="webhookUrl" type="string" required>
+  Slack Incoming Webhook URL from your Slack app configuration.
+</ParamField>
+
+<ParamField body="channel" type="string">
+  Slack channel to post to (e.g., `#deployments`). Overrides the webhook default if set.
+</ParamField>
+
+<ParamField body="appDeploy" type="boolean">
+  Notify on successful application deployments (default: `true`).
+</ParamField>
+
+<ParamField body="appBuildError" type="boolean">
+  Notify on build failures (default: `true`).
+</ParamField>
+
+<ParamField body="databaseBackup" type="boolean">
+  Notify on database backup completions.
+</ParamField>
+
+<ParamField body="dokployRestart" type="boolean">
+  Notify when the Dokploy service restarts.
+</ParamField>
+
+<ResponseField name="notificationId" type="string">
+  Unique ID of the created notification channel.
+</ResponseField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/notification.createSlack' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "prod-deploy-alerts",
+    "webhookUrl": "https://hooks.slack.com/services/T00000/B00000/XXXXXXXX",
+    "channel": "#deployments",
+    "appDeploy": true,
+    "appBuildError": true,
+    "databaseBackup": false,
+    "dokployRestart": true
+  }'
+```
+
+---
+
+### `POST /notification.createTelegram`
+
+Set up a Telegram notification using a bot token and chat ID.
+
+<ParamField body="name" type="string" required>
+  Display name for this notification channel.
+</ParamField>
+
+<ParamField body="botToken" type="string" required>
+  Telegram bot token from @BotFather.
+</ParamField>
+
+<ParamField body="chatId" type="string" required>
+  Telegram chat ID (user, group, or channel) to send messages to.
+</ParamField>
+
+<ParamField body="appDeploy" type="boolean">
+  Notify on successful application deployments.
+</ParamField>
+
+<ParamField body="appBuildError" type="boolean">
+  Notify on build failures.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/notification.createTelegram' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "telegram-alerts",
+    "botToken": "123456789:AABBccDDeeFFggHHiiJJkkLLmmNNooP",
+    "chatId": "-1001234567890",
+    "appDeploy": true,
+    "appBuildError": true
+  }'
+```
+
+---
+
+### `POST /notification.createDiscord`
+
+Create a Discord notification channel via a webhook URL.
+
+<ParamField body="name" type="string" required>
+  Display name for this notification channel.
+</ParamField>
+
+<ParamField body="webhookUrl" type="string" required>
+  Discord channel webhook URL.
+</ParamField>
+
+<ParamField body="appDeploy" type="boolean">
+  Notify on successful deployments.
+</ParamField>
+
+<ParamField body="appBuildError" type="boolean">
+  Notify on build failures.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/notification.createDiscord' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "discord-deploy-bot",
+    "webhookUrl": "https://discord.com/api/webhooks/1234567890/XXXXXXXX",
+    "appDeploy": true,
+    "appBuildError": true
+  }'
+```
+
+---
+
+### `POST /notification.testSlackConnection`
+
+Send a test message to verify the Slack webhook is working before enabling notifications.
+
+<ParamField body="notificationId" type="string" required>
+  ID of the Slack notification channel to test.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/notification.testSlackConnection' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "notificationId": "notif_abc123"
+  }'
+```
+
+---
+
+### `POST /notification.createCustom`
+
+Register a custom HTTP webhook endpoint that receives Dokploy event payloads as JSON.
+
+<ParamField body="name" type="string" required>
+  Display name for the webhook.
+</ParamField>
+
+<ParamField body="webhookUrl" type="string" required>
+  URL of the endpoint to POST events to.
+</ParamField>
+
+<ParamField body="secret" type="string">
+  Optional HMAC secret to sign payloads for verification.
+</ParamField>
+
+<ParamField body="appDeploy" type="boolean">
+  Send notifications on application deployments.
+</ParamField>
+
+<ParamField body="appBuildError" type="boolean">
+  Send notifications on build failures.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/notification.createCustom' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "my-webhook",
+    "webhookUrl": "https://example.com/hooks/dokploy",
+    "appDeploy": true,
+    "appBuildError": true
+  }'
+```
+
+---
+
+## Notes
+
+<Tip>
+  Always call the provider-specific test endpoint (e.g., `testSlackConnection`) right after creation to confirm the channel is working before it matters during a production incident.
+</Tip>
+
+<Note>
+  You can register multiple notification channels of the same or different types. All enabled channels receive the same event notifications simultaneously.
+</Note>

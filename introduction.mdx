@@ -1,0 +1,95 @@
+---
+title: "Dokploy: Open Source PaaS for Self-Hosted Infrastructure"
+sidebarTitle: "Introduction"
+description: "Dokploy is a free, self-hostable PaaS that lets you deploy apps and databases on your own VPS — no vendor lock-in, no per-seat pricing."
+---
+
+Dokploy is a free, open-source Platform as a Service (PaaS) that puts you in full control of your deployment infrastructure. Whether you're a solo developer tired of cloud-provider bills or a team that needs a private, auditable deployment platform, Dokploy runs entirely on your own VPS and manages everything from routing to SSL certificates automatically.
+
+## What is Dokploy?
+
+Dokploy is a self-hosted alternative to managed platforms like Vercel, Netlify, and Heroku. Instead of paying per seat or per gigabyte on someone else's infrastructure, you install Dokploy on any Linux server and use it as your own private PaaS. It handles containerisation, reverse-proxy routing, database provisioning, automated backups, and real-time monitoring — all through a clean web dashboard or a REST/tRPC API.
+
+Because you own the server, you own the data. There are no usage caps imposed by a vendor, no surprise invoices, and no lock-in to a proprietary build system. Dokploy is licensed under the Apache 2.0 license, so you can inspect, fork, and extend it however you need.
+
+<Note>
+  Dokploy is actively developed. Follow the [GitHub repository](https://github.com/dokploy/dokploy) and join the [Discord community](https://discord.gg/2tBnJ3jDJc) to stay up to date with new releases.
+</Note>
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Applications" icon="rocket">
+    Deploy any application — Node.js, PHP, Python, Go, Ruby, and more — using Nixpacks, Railpack, Buildpacks, or a plain Dockerfile. Preview deployments and rollbacks are supported out of the box.
+  </Card>
+  <Card title="Databases" icon="database">
+    Provision and manage MySQL, PostgreSQL, MongoDB, MariaDB, libsql, and Redis instances in seconds. Each database runs in its own container with persistent volumes.
+  </Card>
+  <Card title="Docker Compose" icon="layer-group">
+    Native support for Docker Compose files lets you manage multi-container applications as a single deployable unit without any adapters or glue code.
+  </Card>
+  <Card title="Backups" icon="floppy-disk">
+    Automate database backups to any S3-compatible storage destination. Schedule backups with cron expressions and restore from any saved snapshot.
+  </Card>
+  <Card title="Multi-Server" icon="server">
+    Deploy and manage applications on remote servers from a single Dokploy dashboard. Scale workloads across multiple nodes using Docker Swarm cluster management.
+  </Card>
+  <Card title="Traefik Integration" icon="shuffle">
+    Dokploy automatically configures Traefik as a reverse proxy for every service you deploy. Custom domains, automatic SSL via Let's Encrypt, and HTTP-to-HTTPS redirects are handled for you.
+  </Card>
+  <Card title="Real-time Monitoring" icon="chart-line">
+    Watch CPU, memory, disk, and network usage for every container in real time directly from the dashboard. Live deployment logs stream via WebSocket so you never have to SSH in just to check a build.
+  </Card>
+  <Card title="Notifications" icon="bell">
+    Get notified when deployments succeed or fail via Slack, Discord, Telegram, Email, and more. Configure notification channels per project or globally.
+  </Card>
+</CardGroup>
+
+<Tip>
+  Dokploy also ships with one-click **Templates** for popular open-source apps like Plausible, PocketBase, Cal.com, and many others — so you can go from zero to a running service in under a minute.
+</Tip>
+
+## Architecture
+
+Dokploy is a monorepo built on a modern, approachable stack:
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | Next.js (React, TypeScript) |
+| **API** | tRPC (end-to-end type-safe RPC over HTTP) |
+| **Database** | PostgreSQL (via Drizzle ORM) |
+| **Queue / Cache** | Redis |
+| **Container Runtime** | Docker Engine & Docker Swarm |
+| **Reverse Proxy** | Traefik v2 |
+| **Build Systems** | Nixpacks, Railpack, Buildpacks, Dockerfile |
+
+The Dokploy server process runs as a Next.js application with an embedded HTTP server. On startup it writes Traefik configuration files to `/etc/dokploy/traefik/` and then delegates all routing decisions to Traefik, which watches that directory dynamically. This means adding a new domain or issuing a certificate requires no Traefik restart.
+
+Docker Swarm is initialised automatically during installation so that multi-node scaling is available without any extra setup steps.
+
+## Cloud vs Self-Hosted
+
+| | Self-Hosted | Dokploy Cloud |
+|---|---|---|
+| **Cost** | Pay only for your VPS | Managed subscription |
+| **Control** | Full root access | Managed by Dokploy team |
+| **Data residency** | Your server, your region | Hosted by Dokploy |
+| **Maintenance** | You apply updates | Automatic |
+| **Ideal for** | Teams that need full control | Individuals who want zero ops |
+
+**Self-hosted** is the primary way to run Dokploy. A single `curl` command installs everything you need on a fresh VPS. You can update Dokploy at any time from the **Settings → Update** panel in the dashboard.
+
+**Dokploy Cloud** at [app.dokploy.com](https://app.dokploy.com) is the fully managed option. It is ideal if you want the Dokploy experience without maintaining a server. All the same features are available, and your data is kept private to your account.
+
+<Info>
+  Both options share the same codebase. Features you see in the self-hosted dashboard are identical to those in Dokploy Cloud.
+</Info>
+
+## Community
+
+Dokploy is built in the open and welcomes contributions from the community.
+
+- **Discord** — Ask questions, get help, and share what you've built: [discord.gg/2tBnJ3jDJc](https://discord.gg/2tBnJ3jDJc)
+- **GitHub** — Browse the source, open issues, and submit pull requests: [github.com/dokploy/dokploy](https://github.com/dokploy/dokploy)
+- **Documentation** — You're reading it! Navigate the sidebar to explore features in depth.
+- **Contributing** — See the [Contributing Guide](https://github.com/dokploy/dokploy/blob/main/CONTRIBUTING.md) for commit conventions, local setup instructions, and PR guidelines.

@@ -1,0 +1,295 @@
+---
+title: "Settings"
+sidebarTitle: "Settings"
+description: "Manage Dokploy instance settings: users, API keys, schedules, registries, AI providers, backup destinations, Docker maintenance, and Traefik config."
+---
+
+The Settings API is the control plane for your entire Dokploy instance. It covers system health checks, version management, Traefik configuration, Docker maintenance (prune images, volumes, containers), user and permission management, API key lifecycle, cron schedules, container registry integrations, AI provider setup, and backup destinations. Most administrative tasks your team would perform through the dashboard are available here programmatically.
+
+## Endpoints
+
+### System & Health
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/settings.health` | Health check — returns OK if the API is reachable |
+| GET | `/settings.getDokployVersion` | Get the running Dokploy version |
+| GET | `/settings.getReleaseTag` | Get the latest available release tag |
+| GET | `/settings.getIp` | Get the server's public IP address |
+| POST | `/settings.updateServerIp` | Update the stored server IP |
+| GET | `/settings.getWebServerSettings` | Get web server (Traefik) settings |
+| POST | `/settings.reloadServer` | Reload the Dokploy server process |
+| POST | `/settings.reloadTraefik` | Reload the Traefik reverse proxy |
+| POST | `/settings.toggleDashboard` | Enable or disable the Dokploy dashboard |
+| GET | `/settings.getUpdateData` | Check for available updates |
+| POST | `/settings.updateServer` | Trigger a Dokploy self-update |
+| GET | `/settings.getOpenApiDocument` | Download the OpenAPI specification |
+| POST | `/settings.setupGPU` | Configure GPU support for containers |
+| GET | `/settings.checkGPUStatus` | Check GPU availability |
+| GET | `/settings.isCloud` | Whether this instance is cloud-hosted |
+| GET | `/settings.isUserSubscribed` | Check subscription status |
+
+### Docker Maintenance
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/settings.cleanUnusedImages` | Remove unused Docker images |
+| POST | `/settings.cleanUnusedVolumes` | Remove unused Docker volumes |
+| POST | `/settings.cleanStoppedContainers` | Remove stopped containers |
+| POST | `/settings.cleanDockerBuilder` | Clean Docker build cache |
+| POST | `/settings.cleanDockerPrune` | Run a full Docker system prune |
+| POST | `/settings.cleanAll` | Run all cleanup operations |
+| POST | `/settings.cleanMonitoring` | Clear monitoring data |
+| POST | `/settings.updateDockerCleanup` | Configure automatic Docker cleanup schedule |
+
+### Traefik Configuration
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/settings.readTraefikConfig` | Read the main Traefik configuration |
+| POST | `/settings.updateTraefikConfig` | Update the main Traefik configuration |
+| GET | `/settings.readWebServerTraefikConfig` | Read the web-server Traefik config |
+| POST | `/settings.updateWebServerTraefikConfig` | Update the web-server Traefik config |
+
+### Users & Permissions
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/user.all` | List all users |
+| GET | `/user.one` | Fetch a user by ID |
+| GET | `/user.get` | Get the current authenticated user |
+| POST | `/user.update` | Update a user's profile |
+| POST | `/user.remove` | Remove a user |
+| POST | `/user.assignPermissions` | Assign project permissions to a user |
+| POST | `/user.sendInvitation` | Send an email invitation |
+| GET | `/user.getInvitations` | List pending invitations |
+| POST | `/user.createApiKey` | Create an API key for a user |
+| POST | `/user.deleteApiKey` | Delete an API key |
+| POST | `/user.generateToken` | Generate a temporary session token |
+
+### Schedules
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/schedule.create` | Create a cron schedule |
+| POST | `/schedule.update` | Update a schedule |
+| POST | `/schedule.delete` | Delete a schedule |
+| GET | `/schedule.list` | List all schedules |
+| GET | `/schedule.one` | Fetch a schedule by ID |
+| POST | `/schedule.runManually` | Run a schedule immediately |
+
+### Registries & AI
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/registry.create` | Register a container registry |
+| GET | `/registry.all` | List all registries |
+| GET | `/registry.one` | Fetch a registry by ID |
+| POST | `/registry.update` | Update a registry |
+| POST | `/registry.remove` | Remove a registry |
+| POST | `/registry.testRegistry` | Test registry connectivity |
+| POST | `/ai.create` | Create an AI provider config |
+| POST | `/ai.update` | Update an AI provider |
+| GET | `/ai.getAll` | List all AI providers |
+| GET | `/ai.one` | Fetch an AI provider by ID |
+| POST | `/ai.delete` | Delete an AI provider |
+| POST | `/ai.suggest` | Get an AI-generated Compose suggestion |
+| POST | `/ai.deploy` | Deploy from an AI suggestion |
+| GET | `/ai.getModels` | List available AI models |
+
+### Destinations
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/destination.create` | Create a backup destination |
+| GET | `/destination.all` | List all backup destinations |
+| GET | `/destination.one` | Fetch a destination by ID |
+| POST | `/destination.update` | Update a destination |
+| POST | `/destination.remove` | Remove a destination |
+| POST | `/destination.testConnection` | Test connection to a destination |
+
+---
+
+## Key Endpoints
+
+### `GET /settings.health`
+
+Simple health check to verify the API is reachable and authenticated.
+
+```bash
+curl 'https://your-instance.com/api/settings.health' \
+  -H 'Authorization: Bearer YOUR_API_KEY'
+```
+
+---
+
+### `POST /settings.cleanAll`
+
+Run all Docker cleanup operations in a single call — removes unused images, volumes, stopped containers, and clears the build cache.
+
+<Warning>
+  This operation removes all unused Docker resources. Ensure no stopped containers hold data you intend to restart before calling this endpoint.
+</Warning>
+
+```bash
+curl -X POST 'https://your-instance.com/api/settings.cleanAll' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{}'
+```
+
+---
+
+### `POST /user.createApiKey`
+
+Generate a new API key for a user. The key is returned only once — store it securely.
+
+<ParamField body="userId" type="string" required>
+  ID of the user to create the API key for.
+</ParamField>
+
+<ParamField body="name" type="string" required>
+  Descriptive name for the API key (e.g., `ci-pipeline`).
+</ParamField>
+
+<ResponseField name="token" type="string">
+  The generated API key. Only returned at creation time.
+</ResponseField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/user.createApiKey' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "userId": "usr_abc123",
+    "name": "ci-pipeline"
+  }'
+```
+
+---
+
+### `POST /destination.create`
+
+Register a new S3-compatible backup destination.
+
+<ParamField body="name" type="string" required>
+  Display name for the destination.
+</ParamField>
+
+<ParamField body="provider" type="string" required>
+  Storage provider: `aws`, `cloudflare`, `backblaze`, or `other`.
+</ParamField>
+
+<ParamField body="bucket" type="string" required>
+  Name of the S3 bucket.
+</ParamField>
+
+<ParamField body="region" type="string" required>
+  AWS region or provider region (e.g., `us-east-1`).
+</ParamField>
+
+<ParamField body="accessKeyId" type="string" required>
+  S3 access key ID.
+</ParamField>
+
+<ParamField body="secretAccessKey" type="string" required>
+  S3 secret access key.
+</ParamField>
+
+<ParamField body="endpoint" type="string">
+  Custom endpoint URL for non-AWS providers (e.g., Cloudflare R2, MinIO).
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/destination.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "Cloudflare R2 Backups",
+    "provider": "cloudflare",
+    "bucket": "dokploy-backups",
+    "region": "auto",
+    "accessKeyId": "your-access-key-id",
+    "secretAccessKey": "your-secret-access-key",
+    "endpoint": "https://ACCOUNT_ID.r2.cloudflarestorage.com"
+  }'
+```
+
+---
+
+### `POST /schedule.create`
+
+Create a cron-based maintenance or task schedule.
+
+<ParamField body="name" type="string" required>
+  Display name for the schedule.
+</ParamField>
+
+<ParamField body="cronExpression" type="string" required>
+  Standard cron expression (e.g., `0 0 * * *` for daily midnight).
+</ParamField>
+
+<ParamField body="type" type="string" required>
+  Schedule type: `docker-cleanup`, `backup`, or `command`.
+</ParamField>
+
+<ParamField body="command" type="string">
+  Shell command to run (required when `type` is `command`).
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/schedule.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "nightly-cleanup",
+    "cronExpression": "0 2 * * *",
+    "type": "docker-cleanup"
+  }'
+```
+
+---
+
+### `POST /registry.create`
+
+Register a private container registry so Dokploy can pull images during deployment.
+
+<ParamField body="name" type="string" required>
+  Display name for the registry.
+</ParamField>
+
+<ParamField body="registryUrl" type="string" required>
+  Registry hostname (e.g., `registry.example.com` or `ghcr.io`).
+</ParamField>
+
+<ParamField body="username" type="string" required>
+  Registry username.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  Registry password or personal access token.
+</ParamField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/registry.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "GHCR",
+    "registryUrl": "ghcr.io",
+    "username": "myusername",
+    "password": "ghp_xxxxxxxxxxxx"
+  }'
+```
+
+---
+
+## Notes
+
+<Tip>
+  Set up a recurring `schedule` for `docker-cleanup` to automatically free disk space on your servers. A weekly schedule (e.g., `0 3 * * 0`) is a good starting point.
+</Tip>
+
+<Note>
+  After calling `user.createApiKey`, copy the returned `token` immediately — Dokploy stores only a hashed version and cannot show it again.
+</Note>

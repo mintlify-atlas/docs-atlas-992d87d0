@@ -1,0 +1,225 @@
+---
+title: "Git Providers"
+sidebarTitle: "Git Providers"
+description: "Connect and manage GitHub, GitLab, Bitbucket, and Gitea integrations to enable automatic deployments from your source code repositories."
+---
+
+The Git Providers API manages OAuth and token-based connections to your source code hosting platforms. Once a provider is connected, you can list repositories and branches, link them to applications or Compose stacks, and enable automatic deployments triggered by webhooks. Dokploy supports GitHub (via OAuth App or GitHub App), GitLab, Bitbucket, and self-hosted Gitea instances.
+
+## Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/gitProvider.getAll` | List all connected Git providers |
+| POST | `/gitProvider.remove` | Remove a Git provider connection |
+| GET | `/github.one` | Fetch a GitHub provider by ID |
+| GET | `/github.getGithubRepositories` | List repositories for a GitHub account |
+| GET | `/github.getGithubBranches` | List branches for a GitHub repository |
+| GET | `/github.githubProviders` | List all configured GitHub providers |
+| POST | `/github.testConnection` | Test a GitHub provider connection |
+| POST | `/github.update` | Update a GitHub provider |
+| POST | `/gitlab.create` | Create a GitLab provider |
+| GET | `/gitlab.one` | Fetch a GitLab provider by ID |
+| GET | `/gitlab.gitlabProviders` | List all configured GitLab providers |
+| GET | `/gitlab.getGitlabRepositories` | List GitLab repositories |
+| GET | `/gitlab.getGitlabBranches` | List branches for a GitLab repository |
+| POST | `/gitlab.testConnection` | Test a GitLab provider connection |
+| POST | `/gitlab.update` | Update a GitLab provider |
+| POST | `/bitbucket.create` | Create a Bitbucket provider |
+| GET | `/bitbucket.one` | Fetch a Bitbucket provider by ID |
+| GET | `/bitbucket.getBitbucketRepositories` | List Bitbucket repositories |
+| GET | `/bitbucket.getBitbucketBranches` | List branches for a Bitbucket repository |
+| POST | `/bitbucket.testConnection` | Test a Bitbucket provider connection |
+| POST | `/bitbucket.update` | Update a Bitbucket provider |
+| POST | `/gitea.create` | Create a Gitea provider |
+| GET | `/gitea.one` | Fetch a Gitea provider by ID |
+| GET | `/gitea.giteaProviders` | List all configured Gitea providers |
+| GET | `/gitea.getGiteaRepositories` | List Gitea repositories |
+| GET | `/gitea.getGiteaBranches` | List branches for a Gitea repository |
+| POST | `/gitea.testConnection` | Test a Gitea provider connection |
+| POST | `/gitea.update` | Update a Gitea provider |
+| GET | `/gitea.getGiteaUrl` | Get the configured Gitea instance URL |
+
+---
+
+## Key Endpoints
+
+### `POST /gitlab.create`
+
+Register a GitLab provider using a Personal Access Token or OAuth token.
+
+<ParamField body="name" type="string" required>
+  Display name for this GitLab connection.
+</ParamField>
+
+<ParamField body="gitlabUrl" type="string" required>
+  GitLab instance URL (e.g., `https://gitlab.com` or your self-hosted URL).
+</ParamField>
+
+<ParamField body="accessToken" type="string" required>
+  GitLab Personal Access Token with `read_api` and `read_repository` scopes.
+</ParamField>
+
+<ParamField body="refreshToken" type="string">
+  OAuth refresh token (if using OAuth flow).
+</ParamField>
+
+<ParamField body="groupName" type="string">
+  Optional GitLab group or namespace to scope repository listing.
+</ParamField>
+
+<ResponseField name="gitlabId" type="string">
+  Unique ID of the created GitLab provider.
+</ResponseField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/gitlab.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "My GitLab",
+    "gitlabUrl": "https://gitlab.com",
+    "accessToken": "glpat-xxxxxxxxxxxxxxxxxxxx"
+  }'
+```
+
+---
+
+### `POST /bitbucket.create`
+
+Register a Bitbucket Cloud provider using App Password credentials.
+
+<ParamField body="name" type="string" required>
+  Display name for this Bitbucket connection.
+</ParamField>
+
+<ParamField body="username" type="string" required>
+  Bitbucket account username.
+</ParamField>
+
+<ParamField body="appPassword" type="string" required>
+  Bitbucket App Password with `repository:read` permission.
+</ParamField>
+
+<ResponseField name="bitbucketId" type="string">
+  Unique ID of the created Bitbucket provider.
+</ResponseField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/bitbucket.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "My Bitbucket",
+    "username": "myusername",
+    "appPassword": "ATBBxxxxxxxxxxxxxxxx"
+  }'
+```
+
+---
+
+### `GET /github.getGithubRepositories`
+
+List all repositories accessible to a configured GitHub provider.
+
+<ParamField query="githubId" type="string" required>
+  ID of the GitHub provider.
+</ParamField>
+
+<ParamField query="page" type="number">
+  Page number for pagination (default: `1`).
+</ParamField>
+
+<ResponseField name="repositories" type="array">
+  List of repository objects.
+</ResponseField>
+
+<ResponseField name="repositories[].name" type="string">
+  Repository name.
+</ResponseField>
+
+<ResponseField name="repositories[].full_name" type="string">
+  Full name including the owner (e.g., `owner/repo`).
+</ResponseField>
+
+<ResponseField name="repositories[].private" type="boolean">
+  Whether the repository is private.
+</ResponseField>
+
+```bash
+curl -G 'https://your-instance.com/api/github.getGithubRepositories' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  --data-urlencode 'githubId=gh_abc123' \
+  --data-urlencode 'page=1'
+```
+
+---
+
+### `GET /github.getGithubBranches`
+
+List all branches for a specific GitHub repository.
+
+<ParamField query="repo" type="string" required>
+  Repository name (without owner, e.g., `my-app`).
+</ParamField>
+
+<ParamField query="owner" type="string" required>
+  Repository owner (username or organization).
+</ParamField>
+
+<ParamField query="githubId" type="string" required>
+  ID of the GitHub provider.
+</ParamField>
+
+```bash
+curl -G 'https://your-instance.com/api/github.getGithubBranches' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  --data-urlencode 'repo=my-app' \
+  --data-urlencode 'owner=myorg' \
+  --data-urlencode 'githubId=gh_abc123'
+```
+
+---
+
+### `POST /gitea.create`
+
+Register a self-hosted Gitea instance as a Git provider.
+
+<ParamField body="name" type="string" required>
+  Display name for this Gitea connection.
+</ParamField>
+
+<ParamField body="giteaUrl" type="string" required>
+  URL of the Gitea instance (e.g., `https://git.example.com`).
+</ParamField>
+
+<ParamField body="accessToken" type="string" required>
+  Gitea Personal Access Token.
+</ParamField>
+
+<ResponseField name="giteaId" type="string">
+  Unique ID of the created Gitea provider.
+</ResponseField>
+
+```bash
+curl -X POST 'https://your-instance.com/api/gitea.create' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "Self-hosted Gitea",
+    "giteaUrl": "https://git.example.com",
+    "accessToken": "xxxxxxxxxxxxxxxxxx"
+  }'
+```
+
+---
+
+## Notes
+
+<Note>
+  GitHub providers are configured via the Dokploy dashboard OAuth flow (GitHub App or OAuth App). Use the API to list, test, and update existing providers — not to create new ones from scratch.
+</Note>
+
+<Tip>
+  After creating a provider, call the matching `testConnection` endpoint to verify credentials are valid before linking repositories to services.
+</Tip>
